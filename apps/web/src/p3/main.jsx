@@ -16,6 +16,7 @@ import {Discover, Favorites, RecipePreview} from "../features/planner/Discovery"
 import {writeFavorite} from "../features/planner/useRecipes";
 import { RecipeCards } from "../features/catalog/RecipeCards";
 import { AdminModerationPage } from "../features/admin/AdminModerationPage";
+import { AdminCategoriesPage } from "../features/admin/AdminCategoriesPage";
 import { AdminReviewsPage } from "../features/reviews/AdminReviewsPage";
 import { useCarousel } from "../shared/useCarousel";
 import fixture from "../../../../docs/fixtures/kickoff.json";
@@ -451,6 +452,7 @@ export function App() {
             <Route path="dang-ky" element={<Login key="register" signingUp />} />
             <Route path="quan-tri/cong-thuc" element={<AdminModerationPage />} />
             <Route path="quan-tri/danh-gia" element={<AdminReviewsPage />} />
+            <Route path="quan-tri/loai-mon" element={<AdminCategoriesPage />} />
             <Route
               path="*"
               element={
