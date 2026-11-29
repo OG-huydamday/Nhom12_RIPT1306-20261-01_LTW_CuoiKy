@@ -6,6 +6,7 @@ import "./admin.css";
 const ADMIN_LINKS = [
   { to: "/quan-tri/cong-thuc", label: "Duyệt công thức" },
   { to: "/quan-tri/danh-gia", label: "Đánh giá & Xếp hạng" },
+  { to: "/quan-tri/loai-mon", label: "Loại món" },
 ];
 
 export function getCsrfToken() {
