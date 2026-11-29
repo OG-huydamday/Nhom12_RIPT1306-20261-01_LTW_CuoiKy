@@ -15,6 +15,8 @@ import {WeeklyMenuPage} from "../features/planner/WeeklyMenu";
 import {Discover, Favorites, RecipePreview} from "../features/planner/Discovery";
 import {writeFavorite} from "../features/planner/useRecipes";
 import { RecipeCards } from "../features/catalog/RecipeCards";
+import { MyRecipesPage } from "../features/catalog/MyRecipesPage";
+import { RecipeCreatePage, RecipeEditPage } from "../features/catalog/RecipeEditorPage";
 import { AdminModerationPage } from "../features/admin/AdminModerationPage";
 import { AdminCategoriesPage } from "../features/admin/AdminCategoriesPage";
 import { AdminReviewsPage } from "../features/reviews/AdminReviewsPage";
@@ -447,6 +449,9 @@ export function App() {
             <Route path="thuc-don" element={<WeeklyMenuPage />} />
             <Route path="kham-pha" element={<Discover />} />
             <Route path="yeu-thich" element={<Favorites />} />
+            <Route path="cong-thuc-cua-toi" element={<MyRecipesPage />} />
+            <Route path="cong-thuc/moi" element={<RecipeCreatePage />} />
+            <Route path="cong-thuc/:id/sua" element={<RecipeEditPage />} />
             <Route path="cong-thuc/:id" element={<RecipePreview />} />
             <Route path="dang-nhap" element={<Login key="login" />} />
             <Route path="dang-ky" element={<Login key="register" signingUp />} />
