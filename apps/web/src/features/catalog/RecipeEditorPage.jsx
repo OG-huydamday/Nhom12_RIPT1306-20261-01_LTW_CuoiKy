@@ -1,5 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import {
+  ArrowDown,
+  ArrowUp,
+  ImagePlus,
+  ListOrdered,
+  Plus,
+  Save,
+  Send,
+  Trash2,
+  UtensilsCrossed,
+} from "lucide-react";
 import { MemberGate } from "./MemberGate";
 import {
   checkImageFile, createRecipe, getMyRecipe, isAbort, listCategories,
@@ -33,13 +44,30 @@ function Field({ id, label, required, hint, error, className = "", children }) {
 }
 
 function ImagePicker({ inputId, label, image, uploading, error, onPick, onClear }) {
+  const inputRef = useRef(null);
   return (
     <div className="re-image">
       <label htmlFor={inputId}>{label}</label>
-      {image && <img className="re-preview" src={image} alt={`${label} đã chọn`} />}
+      <div className={`re-photo-box${image ? " has-photo" : ""}`}>
+        {image ? (
+          <img className="re-preview" src={image} alt={`${label} đã chọn`} />
+        ) : (
+          <button
+            type="button"
+            className="re-photo-placeholder"
+            disabled={uploading}
+            onClick={() => inputRef.current?.click()}
+          >
+            <ImagePlus size={24} aria-hidden="true" />
+            <span>{uploading ? "Đang tải ảnh lên…" : "Nhấn để chọn ảnh minh họa"}</span>
+          </button>
+        )}
+      </div>
       <div className="re-image-actions">
         <input
+          ref={inputRef}
           id={inputId}
+          className="re-sr"
           type="file"
           accept={IMAGE_TYPES.join(",")}
           disabled={uploading}
@@ -50,8 +78,20 @@ function ImagePicker({ inputId, label, image, uploading, error, onPick, onClear 
             if (file) onPick(file);
           }}
         />
+        <button
+          type="button"
+          className="mr-btn"
+          disabled={uploading}
+          onClick={() => inputRef.current?.click()}
+        >
+          <ImagePlus size={15} aria-hidden="true" />
+          <span>{uploading ? "Đang tải…" : image ? "Đổi ảnh" : "Chọn ảnh"}</span>
+        </button>
         {image && !uploading && (
-          <button type="button" className="mr-btn" onClick={onClear}>Bỏ ảnh</button>
+          <button type="button" className="mr-btn danger-outline" onClick={onClear}>
+            <Trash2 size={15} aria-hidden="true" />
+            <span>Bỏ ảnh</span>
+          </button>
         )}
       </div>
       <p className="re-hint" id={`${inputId}-hint`}>JPEG, PNG, WEBP hoặc GIF, tối đa 5MB.</p>
@@ -405,7 +445,10 @@ function RecipeEditor({ recipe }) {
           </section>
 
           <section className="re-card" aria-labelledby="re-ingredients">
-            <h2 id="re-ingredients">Nguyên liệu <span className="re-req" aria-hidden="true">*</span></h2>
+            <h2 id="re-ingredients" className="re-card-title">
+              <UtensilsCrossed size={18} aria-hidden="true" />
+              <span>Nguyên liệu <span className="re-req" aria-hidden="true">*</span></span>
+            </h2>
             <ul className="re-rows">
               {form.ingredients.map((row, index) => {
                 const toTaste = row.quantityType === "to-taste";
@@ -450,19 +493,24 @@ function RecipeEditor({ recipe }) {
                     </label>
                     <button type="button" className="mr-btn danger-outline re-remove"
                       aria-label={`Xóa nguyên liệu ${index + 1}`} onClick={() => removeIngredient(row.id)}>
-                      Xóa
+                      <Trash2 size={15} aria-hidden="true" />
+                      <span>Xóa</span>
                     </button>
                   </li>
                 );
               })}
             </ul>
-            <button type="button" id={ids.addIngredient} className="mr-btn" onClick={addIngredient}>
-              + Thêm nguyên liệu
+            <button type="button" id={ids.addIngredient} className="mr-btn re-add-btn" onClick={addIngredient}>
+              <Plus size={16} aria-hidden="true" />
+              <span>Thêm nguyên liệu</span>
             </button>
           </section>
 
           <section className="re-card" aria-labelledby="re-steps">
-            <h2 id="re-steps">Các bước làm <span className="re-req" aria-hidden="true">*</span></h2>
+            <h2 id="re-steps" className="re-card-title">
+              <ListOrdered size={18} aria-hidden="true" />
+              <span>Các bước làm <span className="re-req" aria-hidden="true">*</span></span>
+            </h2>
             <ol className="re-rows">
               {form.steps.map((row, index) => (
                 <li className="re-row re-step" key={row.id}>
@@ -490,16 +538,26 @@ function RecipeEditor({ recipe }) {
                   />
                   <div className="re-step-tools">
                     <button type="button" className="mr-btn" disabled={index === 0}
-                      aria-label={`Chuyển bước ${index + 1} lên trên`} onClick={() => moveStep(row.id, -1)}>↑</button>
+                      aria-label={`Chuyển bước ${index + 1} lên trên`} onClick={() => moveStep(row.id, -1)}>
+                      <ArrowUp size={15} aria-hidden="true" />
+                    </button>
                     <button type="button" className="mr-btn" disabled={index === form.steps.length - 1}
-                      aria-label={`Chuyển bước ${index + 1} xuống dưới`} onClick={() => moveStep(row.id, 1)}>↓</button>
+                      aria-label={`Chuyển bước ${index + 1} xuống dưới`} onClick={() => moveStep(row.id, 1)}>
+                      <ArrowDown size={15} aria-hidden="true" />
+                    </button>
                     <button type="button" className="mr-btn danger-outline"
-                      aria-label={`Xóa bước ${index + 1}`} onClick={() => removeStep(row.id)}>Xóa</button>
+                      aria-label={`Xóa bước ${index + 1}`} onClick={() => removeStep(row.id)}>
+                      <Trash2 size={15} aria-hidden="true" />
+                      <span>Xóa</span>
+                    </button>
                   </div>
                 </li>
               ))}
             </ol>
-            <button type="button" id={ids.addStep} className="mr-btn" onClick={addStep}>+ Thêm bước</button>
+            <button type="button" id={ids.addStep} className="mr-btn re-add-btn" onClick={addStep}>
+              <Plus size={16} aria-hidden="true" />
+              <span>Thêm bước</span>
+            </button>
           </section>
         </fieldset>
 
@@ -516,11 +574,13 @@ function RecipeEditor({ recipe }) {
           ) : (
             <>
               <button type="submit" className="mr-btn" disabled={!!busy || uploadingAny}>
-                {busy === "draft" ? "Đang lưu…" : "Lưu nháp"}
+                <Save size={15} aria-hidden="true" />
+                <span>{busy === "draft" ? "Đang lưu…" : "Lưu nháp"}</span>
               </button>
               <button type="button" className="mr-btn primary" disabled={!!busy || uploadingAny}
                 onClick={() => persist("submit")}>
-                {busy === "submit" ? "Đang gửi…" : "Gửi duyệt"}
+                <Send size={15} aria-hidden="true" />
+                <span>{busy === "submit" ? "Đang gửi…" : "Gửi duyệt"}</span>
               </button>
               <Link className="mr-btn" to="/cong-thuc-cua-toi">Hủy</Link>
               <p className="re-hint">

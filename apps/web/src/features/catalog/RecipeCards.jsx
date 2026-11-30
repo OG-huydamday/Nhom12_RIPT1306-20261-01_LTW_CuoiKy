@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Clock, Users, Star, ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { useCarousel } from "../../shared/useCarousel";
+import { Star, ArrowRight, Heart, Sparkles, Sun, CloudRain, Calendar, ChevronDown, ChevronUp } from "lucide-react";
+import { useFavorites } from "../planner/Discovery";
 
 const FIXTURE_IDS = new Set([
   "recipe-demo",
@@ -12,79 +12,207 @@ const FIXTURE_IDS = new Set([
   "creme-brulee",
 ]);
 
+const SEASONS = [
+  { key: "all", label: "Tất cả mùa", icon: Calendar, pattern: null },
+  {
+    key: "mùa nóng",
+    label: "Mùa nóng",
+    icon: Sun,
+    pattern: /canh chua|salad|sinh tố|xoài|cam|rau muống|bún thịt nướng|chè chuối|mùa nóng|giải nhiệt/i,
+  },
+  {
+    key: "mùa mưa",
+    label: "Mùa mưa",
+    icon: CloudRain,
+    pattern: /phở|gà kho|bí đỏ|đậu hũ|sốt cà|gừng|mùa mưa|nóng hổi/i,
+  },
+  {
+    key: "quanh năm",
+    label: "Quanh năm",
+    icon: Sparkles,
+    pattern: /trứng chiên|bún thịt nướng|đậu hũ|kem trứng|phở bò|quanh năm|cơm nhà/i,
+  },
+];
+
 export function RecipeCards({ items }) {
+  const fav = useFavorites();
   const groups = new Map();
   for (const recipe of items) {
     const name = recipe.category?.name || "Khác";
     if (!groups.has(name)) groups.set(name, []);
     groups.get(name).push(recipe);
   }
-  const [selected, setSelected] = useState(null);
-  const category = groups.has(selected) ? selected : groups.keys().next().value;
-  const recipes = groups.get(category) || [];
-  const { index, setIndex, playing, setPlaying } = useCarousel(recipes.length, category);
-  const current = index % (recipes.length || 1);
-  function step(direction) {
-    setPlaying(false);
-    setIndex((current + direction + recipes.length) % recipes.length);
-  }
+
+  const [selected, setSelected] = useState("all");
+  const [season, setSeason] = useState("all");
+  const [sortBy, setSortBy] = useState("rating");
+  const [limit, setLimit] = useState(8);
+
+  const activeTab = selected === "all" || groups.has(selected) ? selected : "all";
+  const byCategory = activeTab === "all" ? items : groups.get(activeTab) || [];
+  const activeSeason = SEASONS.find((item) => item.key === season) || SEASONS[0];
+  const bySeason = !activeSeason.pattern
+    ? byCategory
+    : byCategory.filter((r) => activeSeason.pattern.test(`${r.title || ""} ${r.summary || ""}`));
+  const sorted = sortBy === "rating"
+    ? [...bySeason].sort(
+        (a, b) =>
+          (b.ratingAverage || 0) - (a.ratingAverage || 0) ||
+          (b.ratingCount || 0) - (a.ratingCount || 0),
+      )
+    : bySeason;
+  const visibleRecipes = sorted.slice(0, limit);
+  const remaining = Math.max(0, sorted.length - visibleRecipes.length);
+
   return (
     <section className="wrap section" id="cong-thuc" aria-labelledby="recipe-heading">
       <div className="recipe-section-head">
         <div>
-          <div className="kicker">Bếp đang nổi bật</div>
+          <div className="kicker">Đề xuất nổi bật</div>
           <h2 id="recipe-heading">Công thức gợi ý hôm nay</h2>
         </div>
         <Link className="recipe-sample-link" to="/kham-pha">
           Xem tất cả công thức <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>
+
       <div className="tabs recipe-categories" role="group" aria-label="Chọn loại món">
-        {Array.from(groups.keys(), name => (
-          <button key={name} type="button" aria-pressed={name === category}
-            onClick={() => { setSelected(name); setIndex(0); }}>{name}</button>
+        <button
+          type="button"
+          aria-pressed={activeTab === "all"}
+          onClick={() => { setSelected("all"); setLimit(8); }}
+        >
+          Tất cả ({items.length})
+        </button>
+        {Array.from(groups.keys(), (name) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={name === activeTab}
+            onClick={() => { setSelected(name); setLimit(8); }}
+          >
+            {name}
+          </button>
         ))}
       </div>
-      <div className="recipe-stage">
-        {items.map(recipe => {
-          const totalMinutes = recipe.totalMinutes ?? ((recipe.prepMinutes ?? 0) + (recipe.cookMinutes ?? 0));
-          const isReal = recipe.id && !FIXTURE_IDS.has(recipe.id);
-          return (
-            <article key={recipe.id} className="recipe-card" aria-hidden={recipe.id !== recipes[current]?.id}>
-              {recipe.image && <img src={recipe.image} alt={recipe.title} />}
-              <div className="recipe-body">
-                <span className="recipe-cat-pill">{recipe.category?.name}</span>
-                <h3>{recipe.title}</h3>
-                <p>{recipe.summary}</p>
-                <p className="recipe-meta">
-                  <span><Clock size={15} aria-hidden="true" /> {totalMinutes} phút</span>
-                  <span>· {recipe.difficulty}</span>
-                  <span><Users size={15} aria-hidden="true" /> {recipe.servings} phần</span>
-                  {recipe.ratingCount > 0 && (
-                    <span className="recipe-star"><Star size={14} fill="currentColor" aria-hidden="true" /> {recipe.ratingAverage} ({recipe.ratingCount})</span>
-                  )}
-                </p>
-                <Link
-                  className="btn recipe-detail-cta"
-                  to={isReal ? `/cong-thuc/${recipe.id}` : `/kham-pha?q=${encodeURIComponent(recipe.title)}`}
-                >
-                  {isReal ? "Xem công thức chi tiết" : "Tìm công thức này"}
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </div>
-            </article>
-          );
-        })}
+
+      <div className="home-filter-bar">
+        <div className="home-season-group" role="group" aria-label="Lọc món theo mùa">
+          <span className="home-filter-label">Theo mùa:</span>
+          {SEASONS.map((item) => {
+            const SeasonIcon = item.icon;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                className="home-season-pill"
+                aria-pressed={season === item.key}
+                onClick={() => { setSeason(item.key); setLimit(8); }}
+              >
+                <SeasonIcon size={14} aria-hidden="true" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <label className="home-sort-field">
+          <span>Sắp xếp:</span>
+          <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+            <option value="rating">Sao cao &amp; nhiều đánh giá</option>
+            <option value="recent">Mới cập nhật</option>
+          </select>
+        </label>
       </div>
-      {recipes.length > 1 && <div className="recipe-controls" role="group" aria-label="Chuyển món trong nhóm">
-        <button type="button" aria-label="Món trước" onClick={() => step(-1)}><ChevronLeft size={18} /></button>
-        <span>{current + 1} / {recipes.length}</span>
-        <button type="button" aria-label="Món tiếp theo" onClick={() => step(1)}><ChevronRight size={18} /></button>
-        <button type="button" onClick={() => setPlaying(!playing)}>
-          {playing ? <><Pause size={14} aria-hidden="true" /> Tạm dừng</> : <><Play size={14} aria-hidden="true" /> Tự chuyển</>}
-        </button>
-      </div>}
-      {!items.length && <p>Chưa có công thức để hiển thị.</p>}
+
+      {fav.error && <p className="error" role="alert">{fav.error}</p>}
+
+      {visibleRecipes.length > 0 ? (
+        <>
+          <div className="home-recipe-grid">
+            {visibleRecipes.map((recipe) => {
+              const totalMinutes = recipe.totalMinutes ?? ((recipe.prepMinutes ?? 0) + (recipe.cookMinutes ?? 0));
+              const isReal = recipe.id && !FIXTURE_IDS.has(recipe.id);
+              const target = isReal
+                ? `/cong-thuc/${recipe.id}`
+                : `/kham-pha?q=${encodeURIComponent(recipe.title)}`;
+              const saved = isReal && fav.ids.has(recipe.id);
+              const busy = fav.busy === recipe.id;
+
+              return (
+                <article key={recipe.id} className="home-recipe-card">
+                  <div className="home-recipe-media">
+                    <Link className="home-recipe-thumb" to={target}>
+                      {recipe.image ? (
+                        <img src={recipe.image} alt={recipe.title} loading="lazy" />
+                      ) : (
+                        <div className="home-recipe-empty" aria-hidden="true">Bếp Nhà</div>
+                      )}
+                      {recipe.ratingCount > 0 && (
+                        <span className="home-recipe-star-badge">
+                          <Star size={12} fill="currentColor" aria-hidden="true" /> {recipe.ratingAverage}
+                        </span>
+                      )}
+                    </Link>
+                    {isReal && (
+                      <button
+                        type="button"
+                        className="home-fav-circle"
+                        aria-pressed={saved}
+                        aria-label={saved ? `Bỏ lưu ${recipe.title} khỏi yêu thích` : `Lưu ${recipe.title} vào yêu thích`}
+                        disabled={
+                          fav.restoring ||
+                          fav.busy !== null ||
+                          fav.list.loading ||
+                          !!(fav.list.error && fav.list.error.status !== 401)
+                        }
+                        onClick={() => fav.toggle(recipe.id)}
+                      >
+                        <Heart size={18} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                  <div className="home-recipe-body">
+                    <h3>
+                      <Link to={target}>{recipe.title}</Link>
+                    </h3>
+                    <p className="home-recipe-sub">
+                      {totalMinutes} phút · {recipe.difficulty}
+                      {recipe.ratingCount > 0 ? ` · ${recipe.ratingCount} đánh giá` : ""}
+                      {busy ? " · Đang lưu…" : ""}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          {sorted.length > 8 && (
+            <div className="home-recipe-more">
+              {remaining > 0 ? (
+                <button
+                  type="button"
+                  className="home-more-btn"
+                  onClick={() => setLimit((n) => n + 8)}
+                >
+                  <span>Xem thêm {remaining} món khác</span>
+                  <ChevronDown size={16} aria-hidden="true" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="home-more-btn"
+                  onClick={() => setLimit(8)}
+                >
+                  <span>Thu gọn danh sách</span>
+                  <ChevronUp size={16} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          )}
+        </>
+      ) : (
+        <p className="home-recipe-none">Chưa có món nào phù hợp bộ lọc mùa đang chọn.</p>
+      )}
     </section>
   );
 }

@@ -214,30 +214,47 @@ function BenefitCarousel() {
 }
 
 const HERO_TAGS = ["Phở bò", "Bún thịt nướng", "Canh chua", "Trứng chiên", "Sinh tố"];
+const FRIDGE_ITEMS = ["Thịt gà", "Trứng gà", "Đậu hũ", "Cà chua", "Bí đỏ", "Rau muống"];
 
-function Hero() {
-  const [name,setName]=useState("");
-  const navigate=useNavigate();
+function Hero({ dishes = [] }) {
+  const [name, setName] = useState("");
+  const navigate = useNavigate();
+  const picks = dishes.filter((item) => item?.image).slice(0, 2);
+
   return (
     <section className="hero">
-      <div>
-        <div className="kicker">Sổ tay nấu ăn gia đình</div>
+      <div className="hero-copy">
+        <div className="hero-eyebrow">
+          <UtensilsCrossed size={14} aria-hidden="true" />
+          <span>Sổ tay nấu ăn gia đình</span>
+        </div>
         <h1>
           Hôm nay,
           <br />
           <em>nấu món gì?</em>
         </h1>
         <p>
-          Từ vài nguyên liệu sẵn trong tủ lạnh đến thực đơn cả tuần, tìm cảm
-          hứng cho từng bữa cơm nhà.
+          Tìm nhanh theo tên món hoặc nguyên liệu sẵn trong tủ lạnh, lưu công thức hợp vị và gom danh sách đi chợ cả tuần.
         </p>
-        <form className="home-search" onSubmit={event=>{
-          event.preventDefault();
-          navigate(name.trim()?"/kham-pha?q="+encodeURIComponent(name.trim()):"/kham-pha");
-        }}>
-          <label htmlFor="home-recipe-name">Tìm món theo tên</label>
-          <input id="home-recipe-name" placeholder="Ví dụ: trứng chiên, phở bò" maxLength={120} value={name} onChange={event=>setName(event.target.value)}/>
-          <button className="btn">Khám phá sổ tay <Icon name="arrow"/></button>
+        <form
+          className="home-search-bar"
+          onSubmit={(event) => {
+            event.preventDefault();
+            navigate(name.trim() ? "/kham-pha?q=" + encodeURIComponent(name.trim()) : "/kham-pha");
+          }}
+        >
+          <label className="sr-only" htmlFor="home-recipe-name">Tìm món theo tên</label>
+          <Search size={18} className="home-search-icon" aria-hidden="true" />
+          <input
+            id="home-recipe-name"
+            placeholder="Tìm tên món: phở bò, gà kho gừng, canh chua..."
+            maxLength={120}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+          <button className="btn" type="submit">
+            Tìm món <Icon name="arrow" size={16} />
+          </button>
         </form>
         <div className="hero-quick-tags" aria-label="Gợi ý tìm nhanh">
           <span>Gợi ý:</span>
@@ -247,13 +264,37 @@ function Hero() {
             </Link>
           ))}
         </div>
-        <ul className="hero-notes" aria-label="Điểm nổi bật">
-          <li><CheckCircle2 size={15} aria-hidden="true" /> 12+ món kèm định lượng</li>
-          <li><CheckCircle2 size={15} aria-hidden="true" /> Tìm theo tủ lạnh</li>
-          <li><CheckCircle2 size={15} aria-hidden="true" /> Tự gom danh sách đi chợ</li>
-        </ul>
+        <div className="hero-fridge-row" aria-label="Tìm nhanh theo nguyên liệu tủ lạnh">
+          <span>Có sẵn trong tủ lạnh:</span>
+          {FRIDGE_ITEMS.map((item) => (
+            <Link key={item} to={`/kham-pha?ingredients=${encodeURIComponent(item.toLowerCase())}`}>
+              + {item}
+            </Link>
+          ))}
+        </div>
       </div>
-      <BenefitCarousel />
+
+      <div className="hero-visual">
+        <BenefitCarousel />
+        {picks.length > 0 && (
+          <div className="hero-dish-strip" aria-label="Món gợi ý nổi bật">
+            {picks.map((dish) => {
+              const minutes = dish.totalMinutes ?? ((dish.prepMinutes ?? 0) + (dish.cookMinutes ?? 0));
+              const isReal = dish.id && !["recipe-demo", "pho-bo", "salad", "bun-thit-nuong", "sinh-to-xoai-cam", "creme-brulee"].includes(dish.id);
+              const linkTo = isReal ? `/cong-thuc/${dish.id}` : `/kham-pha?q=${encodeURIComponent(dish.title)}`;
+              return (
+                <Link key={dish.id} className="hero-mini-card" to={linkTo}>
+                  <img src={dish.image} alt={dish.title} />
+                  <div className="hero-mini-info">
+                    <strong>{dish.title}</strong>
+                    <small>{dish.category?.name} · {minutes} phút</small>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </section>
   );
 }
@@ -405,7 +446,7 @@ function Home() {
 
   return (
     <>
-      <Hero />
+      <Hero dishes={showcase} />
       {categories.length > 0 && (
         <section className="wrap section cat-showcase" aria-labelledby="cat-heading">
           <div className="recipe-section-head">

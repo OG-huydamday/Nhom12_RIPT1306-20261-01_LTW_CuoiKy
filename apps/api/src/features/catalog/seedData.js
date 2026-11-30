@@ -32,7 +32,7 @@ const eggTomato = {
     'Phi thơm dầu, xào cà chua đến khi mềm rồi đổ trứng vào.',
     'Đảo nhẹ đến khi trứng chín, rắc hành lá và tắt bếp.',
   ),
-  tags: ['trứng', 'nhanh'],
+  tags: ['trứng', 'nhanh', 'quanh năm'],
 };
 
 const waterSpinach = {
@@ -52,7 +52,7 @@ const waterSpinach = {
     'Phi thơm tỏi, cho rau vào xào lửa lớn khoảng 2 phút.',
     'Nêm muối vừa ăn, đảo đều rồi dọn ra đĩa ngay.',
   ),
-  tags: ['rau', 'nhanh'],
+  tags: ['rau', 'nhanh', 'mùa nóng'],
 };
 
 const fishSoup = {
@@ -73,7 +73,7 @@ const fishSoup = {
     'Đun nước với me, cho dứa và cà chua vào nấu sôi.',
     'Thả cá vào nấu chín, nêm nếm lại rồi tắt bếp.',
   ),
-  tags: ['canh', 'cá'],
+  tags: ['canh', 'cá', 'mùa nóng'],
 };
 
 export const seedRecipes = [
@@ -112,13 +112,14 @@ export const seedRecipes = [
         'Phi hành, xào thịt bằm cho săn lại.',
         'Đổ nước vào, cho bí đỏ vào nấu mềm khoảng 15 phút rồi nêm hạt nêm.',
       ),
-      tags: ['canh', 'bí đỏ'],
+      tags: ['canh', 'bí đỏ', 'mùa mưa'],
     },
   },
   {
     seedKey: 'ga-kho-gung',
     moderationStatus: 'approved',
     publishedVersion: 1,
+    sampleRating: { sum: 44, count: 9 },
     published: {
       title: 'Gà kho gừng',
       summary: 'Gà kho đậm đà với gừng, ăn kèm cơm nóng.',
@@ -137,13 +138,14 @@ export const seedRecipes = [
         'Thái gừng sợi, phi thơm rồi cho gà vào xào săn.',
         'Thêm chút nước, kho lửa nhỏ đến khi nước sốt sệt lại.',
       ),
-      tags: ['gà', 'kho'],
+      tags: ['gà', 'kho', 'mùa mưa'],
     },
   },
   {
     seedKey: 'dau-hu-sot-ca-chua',
     moderationStatus: 'approved',
     publishedVersion: 1,
+    sampleRating: { sum: 19, count: 4 },
     published: {
       title: 'Đậu hũ sốt cà chua',
       summary: 'Món chay dễ làm, đậu hũ chiên vàng sốt cà chua.',
@@ -162,7 +164,7 @@ export const seedRecipes = [
         'Xào cà chua với nước tương cho ra sốt.',
         'Cho đậu hũ vào đảo đều, rắc hành lá.',
       ),
-      tags: ['chay', 'đậu hũ'],
+      tags: ['chay', 'đậu hũ', 'quanh năm'],
     },
   },
   {
@@ -187,13 +189,14 @@ export const seedRecipes = [
         'Nấu chuối với nước và đường đến khi mềm.',
         'Pha nước cốt dừa với muối, rưới lên chè khi dọn ra.',
       ),
-      tags: ['chè', 'tráng miệng'],
+      tags: ['chè', 'tráng miệng', 'mùa nóng'],
     },
   },
   {
     seedKey: 'bun-thit-nuong-sa',
     moderationStatus: 'approved',
     publishedVersion: 1,
+    sampleRating: { sum: 39, count: 8 },
     published: {
       title: 'Bún thịt nướng sả',
       summary: 'Thịt vai ướp sả thơm lừng ăn cùng bún tươi, dưa leo giòn và nước mắm chua ngọt.',
@@ -214,13 +217,14 @@ export const seedRecipes = [
         'Làm nóng chảo, áp chảo thịt từng mẻ đến khi chín xém vàng thơm.',
         'Chia bún và dưa leo vào tô, xếp thịt lên trên và rưới nước mắm ngay trước khi ăn.',
       ),
-      tags: ['bún', 'thịt nướng'],
+      tags: ['bún', 'thịt nướng', 'quanh năm'],
     },
   },
   {
     seedKey: 'pho-bo-tai-chin',
     moderationStatus: 'approved',
     publishedVersion: 1,
+    sampleRating: { sum: 58, count: 12 },
     published: {
       title: 'Phở bò tái chín',
       summary: 'Tô phở nóng hổi với nước dùng thơm gừng hồi, thịt bò mềm ngọt cho bữa sáng đậm vị.',
@@ -241,7 +245,7 @@ export const seedRecipes = [
         'Trụng bánh phở, để ráo rồi chia vào tô. Nhúng thịt bò vào nước dùng đang sôi cho vừa chín tới.',
         'Xếp bò lên phở, thêm hành lá thái nhỏ và chan nước dùng nóng.',
       ),
-      tags: ['phở', 'bò'],
+      tags: ['phở', 'bò', 'mùa mưa'],
     },
   },
   {
@@ -267,13 +271,14 @@ export const seedRecipes = [
         'Khuấy đều dầu ô liu, nước cốt chanh và chút muối làm phần sốt trộn.',
         'Xếp rau củ ra đĩa, rưới sốt ngay trước khi dùng để giữ độ giòn.',
       ),
-      tags: ['salad', 'chay', 'nhanh'],
+      tags: ['salad', 'chay', 'nhanh', 'mùa nóng'],
     },
   },
   {
     seedKey: 'sinh-to-xoai-cam',
     moderationStatus: 'approved',
     publishedVersion: 1,
+    sampleRating: { sum: 24, count: 5 },
     published: {
       title: 'Sinh tố xoài cam',
       summary: 'Xoài chín tạo độ sánh mịn, cam tươi thêm vị chua nhẹ mát lành cho ngày mới.',
@@ -292,7 +297,7 @@ export const seedRecipes = [
         'Xay nhuyễn xoài, nước cam và sữa chua; thêm đá viên xay nhanh tới độ sánh mong muốn.',
         'Rót ra ly và thưởng thức ngay khi còn lạnh.',
       ),
-      tags: ['sinh tố', 'đồ uống'],
+      tags: ['sinh tố', 'đồ uống', 'mùa nóng'],
     },
   },
   {
@@ -318,7 +323,7 @@ export const seedRecipes = [
         'Đặt khuôn vào khay nước nóng, nướng cách thủy 30–35 phút đến khi mép se lại.',
         'Để nguội rồi làm lạnh tối thiểu 3 giờ; rắc phần đường còn lại và khò vàng mặt trước khi ăn.',
       ),
-      tags: ['tráng miệng', 'bánh'],
+      tags: ['tráng miệng', 'bánh', 'quanh năm'],
     },
   },
 
