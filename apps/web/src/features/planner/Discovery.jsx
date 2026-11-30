@@ -6,6 +6,18 @@ import {
   useParams,
   useSearchParams,
 } from "react-router-dom";
+import {
+  Clock,
+  ChefHat,
+  Star,
+  Heart,
+  ArrowRight,
+  Plus,
+  Users,
+  CalendarPlus,
+  Utensils,
+  ListChecks,
+} from "lucide-react";
 import { useAuth } from "../../p3/auth";
 import { RecipeReviews } from "../reviews/RecipeReviews";
 import { useResource, useDebounce, writeFavorite } from "./useRecipes";
@@ -81,11 +93,14 @@ function Save({ id, fav }) {
       }
       onClick={() => fav.toggle(id)}
     >
-      {fav.busy === id
-        ? "Đang lưu…"
-        : saved
-          ? "♥ Bỏ yêu thích"
-          : "♡ Lưu yêu thích"}
+      <Heart size={16} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
+      <span>
+        {fav.busy === id
+          ? "Đang lưu…"
+          : saved
+            ? "Đã yêu thích"
+            : "Lưu yêu thích"}
+      </span>
     </button>
   );
 }
@@ -94,27 +109,31 @@ function Cards({ items, fav, showMatch = false }) {
     <div className="discover-grid">
       {items.map((r) => (
         <article key={r.id} className="discover-card">
-          {r.image ? (
-            <img src={r.image} alt={r.title} loading="lazy" />
-          ) : (
-            <div className="recipe-thumb-placeholder" aria-hidden="true">
-              <span>🍲 Bếp Nhà</span>
-              <small>Chưa có ảnh</small>
-            </div>
-          )}
+          <div className="card-media">
+            {r.image ? (
+              <img src={r.image} alt={r.title} loading="lazy" />
+            ) : (
+              <div className="recipe-thumb-placeholder" aria-hidden="true">
+                <span>🍲 Bếp Nhà</span>
+                <small>Chưa có ảnh</small>
+              </div>
+            )}
+            {r.category?.name && <span className="card-cat-float">{r.category.name}</span>}
+          </div>
           <div>
-            <small>
-              {r.category?.name} ·{" "}
-              {r.totalMinutes ?? r.prepMinutes + r.cookMinutes} phút ·{" "}
-              {r.difficulty}
-              {r.ratingCount > 0 ? ` · ★ ${r.ratingAverage}` : ""}
+            <small className="card-meta">
+              <span><Clock size={14} aria-hidden="true" /> {r.totalMinutes ?? r.prepMinutes + r.cookMinutes} phút</span>
+              <span><ChefHat size={14} aria-hidden="true" /> {r.difficulty}</span>
+              {r.ratingCount > 0 && (
+                <span className="card-star"><Star size={14} fill="currentColor" aria-hidden="true" /> {r.ratingAverage}</span>
+              )}
             </small>
             <h3>
               <Link to={"/cong-thuc/" + r.id}>{r.title}</Link>
             </h3>
-            <p>{r.summary}</p>
+            <p className="card-summary">{r.summary}</p>
             {showMatch && (
-              <p>
+              <p className="card-match">
                 <strong>Khớp {r.matchedIngredients.length} nguyên liệu</strong>{" "}
                 · {r.matchedIngredients.join(", ")}
                 <br />
@@ -123,7 +142,9 @@ function Cards({ items, fav, showMatch = false }) {
               </p>
             )}
             <div className="card-actions">
-              <Link to={"/cong-thuc/" + r.id}>Xem công thức →</Link>
+              <Link className="card-view-link" to={"/cong-thuc/" + r.id}>
+                Xem công thức <ArrowRight size={15} aria-hidden="true" />
+              </Link>
               <Save id={r.id} fav={fav} />
             </div>
           </div>
@@ -191,8 +212,36 @@ export function Discover() {
   }
   return (
     <section className="wrap section discovery" id="kham-pha">
-      <h2>Khám phá món ngon</h2>
-      <p>Tìm món theo tên hoặc thêm những nguyên liệu bạn đang có.</p>
+      <div className="discover-head">
+        <div>
+          <h2>Khám phá món ngon</h2>
+          <p>Tìm món theo tên hoặc thêm những nguyên liệu bạn đang có.</p>
+        </div>
+        <Link className="plan-action-btn" to="/cong-thuc/moi">
+          <Plus size={16} aria-hidden="true" /> Viết món mới
+        </Link>
+      </div>
+      {categories.data?.items.length > 0 && (
+        <div className="cat-pills" role="group" aria-label="Lọc nhanh theo loại món">
+          <button
+            type="button"
+            aria-pressed={!params.get("category")}
+            onClick={() => update("category", "")}
+          >
+            Tất cả
+          </button>
+          {categories.data.items.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              aria-pressed={params.get("category") === c.id}
+              onClick={() => update("category", params.get("category") === c.id ? "" : c.id)}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="search-panel">
         <label>
           Tên món
@@ -351,10 +400,11 @@ export function Favorites() {
       {fav.restoring ? (
         <p>Đang đọc tài khoản…</p>
       ) : !fav.session || fav.list.error?.status === 401 ? (
-        <>
-          <p>Đăng nhập để mở sổ món của bạn.</p>
-          <button onClick={() => fav.loginFor(null)}>Đăng nhập</button>
-        </>
+        <div className="fav-empty">
+          <h2>Chưa mở bộ sưu tập</h2>
+          <p>Đăng nhập để lưu lại những công thức bạn muốn nấu lại.</p>
+          <button className="plan-action-btn" onClick={() => fav.loginFor(null)}>Đăng nhập ngay</button>
+        </div>
       ) : (
         <>
           <Status resource={fav.list} />
@@ -363,64 +413,204 @@ export function Favorites() {
             (fav.list.data.items.length ? (
               <Cards items={fav.list.data.items} fav={fav} />
             ) : (
-              <p>
-                Bạn chưa lưu món nào.{" "}
-                <Link to="/kham-pha">Khám phá món ngon →</Link>
-              </p>
+              <div className="fav-empty">
+                <h2>Chưa có món yêu thích</h2>
+                <p>Bạn chưa lưu món nào vào bộ sưu tập.</p>
+                <Link className="plan-action-btn" to="/kham-pha">
+                  Khám phá món ngon <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
             ))}
         </>
       )}
     </section>
   );
 }
+function formatScaledQuantity(quantity, ratio) {
+  const scaled = Number((quantity * ratio).toFixed(2));
+  return Number.isFinite(scaled) ? scaled : quantity;
+}
+
 export function RecipePreview() {
   const { id } = useParams(),
     recipe = useResource("/recipes/" + encodeURIComponent(id)),
     fav = useFavorites(),
     r = recipe.data;
+  const [portions, setPortions] = useState(2);
+  const [doneSteps, setDoneSteps] = useState([]);
+
+  useEffect(() => {
+    setDoneSteps([]);
+  }, [id]);
+
+  useEffect(() => {
+    if (r?.servings) setPortions(r.servings);
+  }, [id, r?.servings]);
+
+  function changePortions(next) {
+    const num = Math.max(1, Math.min(50, Number(next) || 1));
+    setPortions(num);
+  }
+
+  function toggleStep(order) {
+    setDoneSteps((prev) =>
+      prev.includes(order) ? prev.filter((item) => item !== order) : [...prev, order],
+    );
+  }
+
+  const baseServings = r?.servings || 1;
+  const ratio = portions / baseServings;
+  const totalMinutes = r ? (r.totalMinutes ?? (r.prepMinutes || 0) + (r.cookMinutes || 0)) : 0;
+  const stepsCount = r?.steps?.length || 0;
+  const doneCount = doneSteps.length;
+
   return (
     <section className="wrap section discovery recipe-preview">
       <Link to="/kham-pha">← Khám phá</Link>
-      <Status resource={recipe} />
+      {recipe.loading && <p role="status">Đang tải…</p>}
+      {recipe.error && (
+        <div className="rp-missing" role="alert">
+          <h1>Không mở được công thức</h1>
+          <p>{recipe.error.message}</p>
+          <div className="preview-actions">
+            <Link className="plan-action-btn" to="/kham-pha">
+              ← Về trang Khám phá
+            </Link>
+            <button type="button" onClick={recipe.retry}>
+              Thử lại
+            </button>
+          </div>
+        </div>
+      )}
       {r && (
         <>
-          <h1>{r.title}</h1>
-          <p>{r.summary}</p>
-          {r.image && <img src={r.image} alt={r.title} />}
-          <p>
-            {r.totalMinutes} phút · {r.servings} phần · {r.difficulty}
-            {r.ratingCount > 0 ? ` · ★ ${r.ratingAverage} (${r.ratingCount} đánh giá)` : ""}
-          </p>
-          <div className="preview-actions">
-            <Link className="plan-action-btn" to={"/thuc-don?mon=" + encodeURIComponent(id)}>
-              + Thêm vào thực đơn tuần
-            </Link>
-            <Save id={id} fav={fav} />
+          <div className="rp-head">
+            <div className="rp-intro">
+              <div className="rp-badges">
+                {r.category?.name && <span className="rp-badge">{r.category.name}</span>}
+                {r.difficulty && <span className="rp-badge">Độ khó: {r.difficulty}</span>}
+              </div>
+              <h1>{r.title}</h1>
+              {r.summary && <p className="rp-summary">{r.summary}</p>}
+              <p className="rp-meta">
+                <span><Clock size={16} aria-hidden="true" /> {totalMinutes} phút</span>
+                <span><Users size={16} aria-hidden="true" /> {r.servings} phần gốc</span>
+                {r.author?.name && <span><ChefHat size={16} aria-hidden="true" /> {r.author.name}</span>}
+                {r.ratingCount > 0 && (
+                  <span className="card-star"><Star size={16} fill="currentColor" aria-hidden="true" /> {r.ratingAverage} ({r.ratingCount} đánh giá)</span>
+                )}
+              </p>
+              <div className="preview-actions">
+                <Link className="plan-action-btn" to={"/thuc-don?mon=" + encodeURIComponent(id)}>
+                  <CalendarPlus size={16} aria-hidden="true" /> Thêm vào thực đơn tuần
+                </Link>
+                <Save id={id} fav={fav} />
+              </div>
+              {fav.error && <p role="alert">{fav.error}</p>}
+              {fav.list.error && fav.list.error.status !== 401 && (
+                <Status resource={fav.list} />
+              )}
+            </div>
+
+            {r.image ? (
+              <img className="rp-cover" src={r.image} alt={r.title} />
+            ) : (
+              <div className="recipe-thumb-placeholder rp-cover-empty" aria-hidden="true">
+                <span>🍲 Bếp Nhà</span>
+                <small>Chưa có ảnh</small>
+              </div>
+            )}
           </div>
-          {fav.error && <p role="alert">{fav.error}</p>}
-          {fav.list.error && fav.list.error.status !== 401 && (
-            <Status resource={fav.list} />
-          )}
-          <h2>Nguyên liệu</h2>
-          <ul>
-            {r.ingredients.map((i, n) => (
-              <li key={n}>
-                {i.name} ·{" "}
-                {i.quantityType === "to-taste"
-                  ? "vừa đủ"
-                  : i.quantity + " " + i.unit}
-              </li>
-            ))}
-          </ul>
-          <h2>Cách làm</h2>
-          <ol>
-            {r.steps.map((s) => (
-              <li key={s.order}>
-                {s.text}
-                {s.image && <img src={s.image} alt={"Bước " + s.order} />}
-              </li>
-            ))}
-          </ol>
+
+          <div className="rp-columns">
+            <div className="rp-panel">
+              <div className="rp-panel-head">
+                <h2><Utensils size={20} aria-hidden="true" /> Nguyên liệu</h2>
+                <div className="rp-portion">
+                  <label htmlFor="rp-portions-input">Khẩu phần:</label>
+                  <div className="rp-stepper">
+                    <button
+                      type="button"
+                      aria-label="Giảm khẩu phần"
+                      disabled={portions <= 1}
+                      onClick={() => changePortions(portions - 1)}
+                    >
+                      −
+                    </button>
+                    <input
+                      id="rp-portions-input"
+                      type="number"
+                      min="1"
+                      max="50"
+                      value={portions}
+                      onChange={(e) => changePortions(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      aria-label="Tăng khẩu phần"
+                      disabled={portions >= 50}
+                      onClick={() => changePortions(portions + 1)}
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <ul className="rp-ingredients">
+                {r.ingredients.map((i, n) => (
+                  <li key={`${i.name}-${n}`}>
+                    <span className="rp-ing-name">
+                      {i.name}
+                      {i.note && <small> ({i.note})</small>}
+                    </span>
+                    <strong className="rp-ing-qty">
+                      {i.quantityType === "to-taste"
+                        ? "vừa đủ"
+                        : `${formatScaledQuantity(i.quantity, ratio)} ${i.unit}`}
+                    </strong>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="rp-panel">
+              <div className="rp-panel-head">
+                <h2><ListChecks size={20} aria-hidden="true" /> Cách làm</h2>
+                {stepsCount > 0 && (
+                  <span className="rp-progress" aria-live="polite">
+                    {doneCount === stepsCount
+                      ? "✓ Đã hoàn thành!"
+                      : `Đã làm ${doneCount} / ${stepsCount} bước`}
+                  </span>
+                )}
+              </div>
+              <ol className="rp-steps">
+                {r.steps.map((s) => {
+                  const checked = doneSteps.includes(s.order);
+                  return (
+                    <li key={s.order} className={checked ? "done" : undefined}>
+                      <label className="rp-step-label">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleStep(s.order)}
+                        />
+                        <div>
+                          <span className="rp-step-title">
+                            Bước {s.order}
+                            {s.timerMinutes > 0 && <small> · ⏱ {s.timerMinutes} phút</small>}
+                          </span>
+                          <p>{s.text}</p>
+                          {s.image && <img src={s.image} alt={"Bước " + s.order} />}
+                        </div>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          </div>
+
           <RecipeReviews
             recipeId={id}
             initialAverage={r.ratingAverage}

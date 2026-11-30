@@ -1,5 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  AlertCircle,
+  CalendarDays,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  FileEdit,
+  Heart,
+  Plus,
+  Search,
+  ShieldCheck,
+  UtensilsCrossed,
+} from "lucide-react";
+import { useAuth } from "../../p3/auth";
 import { MemberGate } from "./MemberGate";
 import {
   deleteRecipe, isAbort, listMyRecipes, submitRecipe,
@@ -16,6 +30,13 @@ const SECTION_HINTS = {
   pending: "Đang đợi quản trị viên xem. Trong lúc này bạn chưa thể sửa hoặc xóa.",
   rejected: "Quản trị viên chưa duyệt. Đọc lý do, sửa lại rồi gửi duyệt lần nữa.",
   approved: "Đã hiển thị với mọi người trên trang Khám phá.",
+};
+
+const STATUS_ICONS = {
+  draft: FileEdit,
+  pending: Clock,
+  rejected: AlertCircle,
+  approved: CheckCircle2,
 };
 
 function useStatusList(status, reloadKey) {
@@ -194,7 +215,7 @@ function RecipeCard({ recipe, onChanged, onNotice }) {
   );
 }
 
-function StatusSection({ status, reloadKey, onChanged, onNotice, onSettled }) {
+function StatusSection({ status, reloadKey, hidden, onChanged, onNotice, onSettled }) {
   const list = useStatusList(status, reloadKey);
   const headingId = `mr-${status}`;
 
@@ -203,7 +224,7 @@ function StatusSection({ status, reloadKey, onChanged, onNotice, onSettled }) {
   }, [list.loading, list.total, list.error, status, onSettled]);
 
   return (
-    <section className="mr-section" aria-labelledby={headingId}>
+    <section className="mr-section" aria-labelledby={headingId} hidden={hidden}>
       <div className="mr-section-head">
         <h2 id={headingId}>{STATUS_LABELS[status]}</h2>
         <span className="mr-count" aria-label={`${list.total} món`}>{list.total}</span>
@@ -240,11 +261,19 @@ function StatusSection({ status, reloadKey, onChanged, onNotice, onSettled }) {
 }
 
 function MyRecipes() {
+  const { session } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const listRef = useRef(null);
   const [notice, setNotice] = useState(location.state?.notice || "");
   const [reloadKey, setReloadKey] = useState(0);
   const [totals, setTotals] = useState({});
+  const [activeTab, setActiveTab] = useState("all");
+
+  function showAllRecipes() {
+    setActiveTab("all");
+    listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   useEffect(() => {
     if (location.state?.notice) navigate(location.pathname, { replace: true, state: null });
@@ -258,26 +287,114 @@ function MyRecipes() {
         : { ...current, [status]: { total, failed } }
     ));
   }, []);
+
   const allLoaded = STATUS_ORDER.every((status) => totals[status]);
-  const isEmpty = allLoaded && STATUS_ORDER.every((status) => totals[status].total === 0 && !totals[status].failed);
+  const totalRecipes = STATUS_ORDER.reduce((sum, status) => sum + (totals[status]?.total || 0), 0);
+  const isEmpty = allLoaded && totalRecipes === 0 && STATUS_ORDER.every((status) => !totals[status].failed);
+  const displayName = session?.user?.name || "Thành viên";
+  const initial = displayName.trim().charAt(0).toUpperCase() || "B";
 
   return (
     <section className="wrap section mr-page">
-      <div className="mr-top">
-        <div>
-          <div className="kicker"><i /> GÓC TÁC GIẢ</div>
-          <h1 className="mr-title">Công thức của tôi</h1>
-          <p className="mr-lead">Soạn nháp, gửi duyệt và theo dõi các món bạn đã đăng.</p>
+      <div className="mr-profile-banner">
+        <div className="mr-profile-main">
+          <div className="mr-avatar" aria-hidden="true">{initial}</div>
+          <div>
+            <h1 className="mr-profile-name">{displayName}</h1>
+            <div className="mr-profile-meta">
+              <span className="mr-role-pill">
+                {session?.user?.role === "admin" ? "Quản trị viên" : "Thành viên bếp"}
+              </span>
+              {session?.user?.email && <span>{session.user.email}</span>}
+              <span>· {totalRecipes} công thức</span>
+            </div>
+          </div>
         </div>
-        <Link className="mr-btn primary" to="/cong-thuc/moi">+ Viết món mới</Link>
+        <Link className="mr-write-cta" to="/cong-thuc/moi">
+          <Plus size={16} aria-hidden="true" /> Viết món mới
+        </Link>
       </div>
+
+      <div className="mr-hub-card">
+        <div className="mr-hub-head">
+          <h2>Công thức của tôi</h2>
+          <button
+            type="button"
+            className={`mr-all-toggle${activeTab === "all" ? " is-active" : ""}`}
+            onClick={showAllRecipes}
+          >
+            Xem tất cả ({totalRecipes}) <ChevronRight size={15} aria-hidden="true" />
+          </button>
+        </div>
+        <div className="mr-status-bar" role="tablist" aria-label="Lọc theo trạng thái công thức">
+          {STATUS_ORDER.map((status) => {
+            const StatusIcon = STATUS_ICONS[status];
+            const count = totals[status]?.total ?? 0;
+            const selected = activeTab === status;
+            return (
+              <button
+                key={status}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                className={`mr-status-tile${selected ? " is-active" : ""}`}
+                onClick={() => setActiveTab((prev) => (prev === status ? "all" : status))}
+              >
+                <span className="mr-status-icon-wrap">
+                  <StatusIcon size={22} aria-hidden="true" />
+                  {count > 0 && <span className="mr-status-pill">{count}</span>}
+                </span>
+                <span className="mr-status-label">{STATUS_LABELS[status]}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="mr-hub-card">
+        <div className="mr-hub-head">
+          <h2>Tiện ích của tôi</h2>
+        </div>
+        <div className="mr-utils-grid">
+          <Link className="mr-util-item" to="/yeu-thich">
+            <Heart size={20} aria-hidden="true" />
+            <strong>Món yêu thích</strong>
+            <small>Bộ sưu tập đã lưu</small>
+          </Link>
+          <Link className="mr-util-item" to="/thuc-don">
+            <CalendarDays size={20} aria-hidden="true" />
+            <strong>Thực đơn tuần</strong>
+            <small>Xếp bữa &amp; đi chợ</small>
+          </Link>
+          <Link className="mr-util-item" to="/kham-pha">
+            <Search size={20} aria-hidden="true" />
+            <strong>Khám phá món</strong>
+            <small>Tìm theo nguyên liệu</small>
+          </Link>
+          <Link className="mr-util-item" to="/cong-thuc/moi">
+            <UtensilsCrossed size={20} aria-hidden="true" />
+            <strong>Chia sẻ công thức</strong>
+            <small>Đăng món nhà làm</small>
+          </Link>
+          {session?.user?.role === "admin" && (
+            <Link className="mr-util-item" to="/quan-tri/cong-thuc">
+              <ShieldCheck size={20} aria-hidden="true" />
+              <strong>Quản trị hệ thống</strong>
+              <small>Duyệt bài &amp; danh mục</small>
+            </Link>
+          )}
+        </div>
+      </div>
+
+      <div ref={listRef} className="mr-list-anchor" />
 
       <p className="mr-notice" role="status" hidden={!notice}>{notice}</p>
 
-      {isEmpty && (
-        <p className="mr-empty big">
-          Bạn chưa có công thức nào. Bắt đầu bằng một món quen thuộc trong bếp nhà bạn nhé.
-        </p>
+      {isEmpty && activeTab === "all" && (
+        <div className="mr-empty big">
+          <p>Bạn chưa có công thức nào. Bắt đầu bằng một món quen thuộc trong bếp nhà bạn nhé.</p>
+          <Link className="mr-btn primary" to="/cong-thuc/moi">+ Viết món đầu tiên</Link>
+        </div>
       )}
 
       {STATUS_ORDER.map((status) => (
@@ -285,6 +402,7 @@ function MyRecipes() {
           key={status}
           status={status}
           reloadKey={reloadKey}
+          hidden={activeTab !== "all" && activeTab !== status}
           onChanged={reload}
           onNotice={setNotice}
           onSettled={settled}

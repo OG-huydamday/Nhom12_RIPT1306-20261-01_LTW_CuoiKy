@@ -1,39 +1,157 @@
 .week-page h1 {
-  font-size: clamp(2.2rem, 5vw, 4rem);
+  font-size: clamp(26px, 3.2vw, 36px);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  margin: 0 0 6px;
 }
 .week-page button,
 .week-page input,
 .week-page select {
   font: inherit;
-  min-height: 42px;
+  min-height: 40px;
 }
 .week-page button:not(.btn) {
-  padding: 4px 10px;
-  border: 1px solid #b6bfae;
+  padding: 5px 12px;
+  border: 1px solid var(--line, #dfe5df);
   border-radius: 8px;
-  background: #fffdf8;
+  background: var(--surface, #ffffff);
+  color: var(--ink, #1c241f);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.week-page button:not(.btn):hover:not(:disabled) {
+  background: var(--brand-soft, #e7f1eb);
+  border-color: var(--brand-border, #c5dbc9);
+  color: var(--brand-dark, #163b28);
+}
+.week-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+  border-radius: 12px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line, #dfe5df);
+}
+.week-subtitle,
+.muted-copy {
+  margin: 0;
+  color: var(--muted, #55625a);
+}
+.week-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+}
+.week-date-field {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--paper, #f6f7f4);
+  border: 1px solid var(--line, #dfe5df);
+  font-weight: 600;
+  max-width: 100%;
+}
+.week-date-field input {
+  border: 0;
+  background: transparent;
+  min-height: 30px;
+  max-width: 100%;
+}
+.week-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.week-summary span {
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--brand-soft, #e7f1eb);
+  color: var(--brand, #1f5137);
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+.week-incoming {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--gold-soft, #fdf4e3);
+  border: 1px solid #f0d7a7;
 }
 .week-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(255px, 100%), 1fr));
+  gap: 14px;
   padding: 0;
   border: 0;
   margin: 20px 0;
 }
 .week-day {
-  padding: 14px;
-  background: #f4f2e8;
-  border-radius: 14px;
+  padding: 16px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line, #dfe5df);
+  border-top: 3px solid var(--brand, #1f5137);
+  border-radius: 12px;
   min-width: 0;
+  max-width: 100%;
 }
 .week-day h2,
 .week-shopping h2 {
-  font-size: 1.65rem;
+  font-size: 1.2rem;
+  line-height: 1.35;
+  margin: 0 0 10px;
 }
 .week-cell {
-  padding: 10px 0;
-  border-top: 1px solid #d4d5c7;
+  padding: 12px 0;
+  border-top: 1px solid var(--line, #dfe5df);
+}
+.week-meal-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  color: var(--brand, #1f5137);
+}
+.week-item-card {
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: var(--paper, #f5f6f2);
+  border: 1px solid var(--line, #dfe5df);
+}
+.week-item-title {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink, #1c241f);
+}
+.week-item-warn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 4px 0 8px;
+  color: #a63b1c;
+  font-size: 0.84rem;
+}
+.week-item-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 .week-cell label,
 .week-shopping label {
@@ -41,23 +159,119 @@
   align-items: center;
   gap: 8px;
 }
-.week-cell strong,
-.week-cell button {
-  display: block;
-  margin: 4px 0;
+.week-item-controls select {
+  padding: 2px 8px;
+  min-height: 34px;
+  border: 1px solid var(--line, #dfe5df);
+  border-radius: 8px;
+  background: var(--surface, #ffffff);
+}
+.week-page button.week-remove-btn {
+  font-size: 0.84rem;
+  min-height: 34px;
+}
+.week-page button.week-add-btn {
+  width: 100%;
+  justify-content: center;
+  margin-top: 4px;
+  border-style: dashed;
+  color: var(--brand, #1f5137);
+}
+.week-save-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.week-save-bar .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.week-picker {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--paper, #f5f6f2);
+  border: 1px solid var(--line, #dfe5df);
 }
 .week-picker input {
   width: 100%;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line, #dfe5df);
+  background: var(--surface, #ffffff);
 }
 .week-picker ul {
-  padding-left: 1em;
+  padding-left: 0;
+  list-style: none;
+  margin: 8px 0 0;
+  display: grid;
+  gap: 6px;
 }
 .week-shopping {
   margin-top: 24px;
+  padding: 20px 22px;
+  border-radius: 12px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line, #dfe5df);
+  border-top: 3px solid var(--gold, #c97a16);
+}
+.week-shopping-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.week-shopping-head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.week-shopping-count {
+  padding: 5px 11px;
+  border-radius: 6px;
+  background: var(--gold-soft, #fdf4e3);
+  color: var(--gold, #c97a16);
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+.week-skip-note {
+  margin: 0 0 10px;
+  color: var(--muted, #55625a);
+}
+.week-shopping-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 8px 14px;
+  margin-top: 10px;
 }
 .week-shopping input {
-  min-height: 24px;
+  min-height: 20px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--brand, #1f5137);
 }
 .week-shopping label {
-  padding: 5px 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--paper, #f6f7f4);
+  cursor: pointer;
+}
+.week-shopping label.is-checked {
+  opacity: 0.65;
+  text-decoration: line-through;
+}
+.week-empty-card {
+  max-width: 560px;
+  padding: 28px;
+  border-radius: 12px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line, #dfe5df);
+}
+.week-empty-card p {
+  margin: 8px 0 20px;
+  color: var(--muted, #55625a);
 }

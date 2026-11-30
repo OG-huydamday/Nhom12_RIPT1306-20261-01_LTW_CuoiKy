@@ -82,14 +82,14 @@
 }
 .re-card {
   padding: 20px;
-  border: 1px solid var(--line, #dad9cd);
-  border-radius: 16px;
-  background: #fffdf7;
+  border: 1px solid var(--line, #dfe5df);
+  border-radius: 12px;
+  background: var(--surface, #ffffff);
 }
 .re-card h2 {
   margin-bottom: 14px;
-  font-size: clamp(1.25rem, 3vw, 1.6rem);
-  letter-spacing: -0.02em;
+  font-size: clamp(1.2rem, 2.2vw, 1.4rem);
+  letter-spacing: -0.01em;
 }
 
 .re-grid {
