@@ -42,7 +42,7 @@ function Status({ resource }) {
   if (resource.loading) return <p role="status">Đang tải…</p>;
   return null;
 }
-function useFavorites() {
+export function useFavorites() {
   const { session, loading: restoring } = useAuth();
   const location = useLocation(),
     navigate = useNavigate();

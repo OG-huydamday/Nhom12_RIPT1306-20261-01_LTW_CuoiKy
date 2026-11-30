@@ -86,10 +86,11 @@
   max-width: 100%;
   display: flex;
   flex-direction: column;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .discover-card:hover {
   border-color: var(--brand-border, #c5dbc9);
+  box-shadow: 0 10px 24px rgba(31, 81, 55, 0.08);
 }
 .card-media {
   position: relative;
@@ -104,6 +105,11 @@
   aspect-ratio: 4/3;
   object-fit: cover;
   display: block;
+  transition: transform 0.35s ease;
+}
+.discover-card:hover .card-media > img,
+.discover-card:hover > img {
+  transform: scale(1.03);
 }
 .card-cat-float {
   position: absolute;
@@ -174,11 +180,13 @@
   margin-top: 16px;
 }
 .cat-pills button {
-  border-radius: 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--brand-border, #c5dbc9);
   background: var(--surface, #ffffff);
+  color: var(--brand-dark, #163b28);
   font-weight: 600;
   font-size: 0.92rem;
-  padding: 6px 14px;
+  padding: 6px 16px;
 }
 .cat-pills button[aria-pressed="true"] {
   background: var(--brand, #1f5137);

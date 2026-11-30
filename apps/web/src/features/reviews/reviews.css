@@ -174,33 +174,36 @@
 
 /* Admin Reviews & Leaderboard */
 .admin-reviews h1 {
-  font-size: clamp(1.9rem, 4vw, 3rem);
+  font-size: clamp(26px, 3.2vw, 36px);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
   margin-bottom: 0.5rem;
 }
 
 .admin-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem;
-  margin: 1rem 0 1.5rem;
+  gap: 0.5rem;
+  margin: 1rem 0 1.35rem;
 }
 
 .admin-tabs button {
-  min-height: 44px;
-  padding: 0 1.15rem;
-  border-radius: 999px;
-  border: 1px solid var(--line, #dad9cd);
-  background: #fffdf7;
-  color: var(--ink, #263c32);
+  min-height: 40px;
+  padding: 0 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--line, #dfe5df);
+  background: var(--surface, #ffffff);
+  color: var(--ink, #1c241f);
   font: inherit;
-  font-weight: 700;
+  font-size: 0.94rem;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .admin-tabs button[aria-pressed="true"] {
-  background: var(--accent, #c84b26);
-  border-color: var(--accent, #c84b26);
-  color: #fff;
+  background: var(--brand, #1f5137);
+  border-color: var(--brand, #1f5137);
+  color: #ffffff;
 }
 
 .admin-filter-row {
@@ -212,76 +215,78 @@
 }
 
 .admin-filter-row select {
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 0.85rem;
   border-radius: 8px;
-  border: 1px solid #b7bdad;
-  background: #fffdf7;
-  color: var(--ink, #263c32);
+  border: 1px solid var(--line, #dfe5df);
+  background: var(--surface, #ffffff);
+  color: var(--ink, #1c241f);
   font: inherit;
 }
 
-.admin-table-wrap {
+.admin-reviews .admin-table-wrap {
   width: 100%;
   overflow-x: auto;
-  border: 1px solid var(--line, #dad9cd);
+  border: 1px solid var(--line, #dfe5df);
   border-radius: 12px;
-  background: #fffdf7;
+  background: var(--surface, #ffffff);
 }
 
-.admin-table {
+.admin-reviews .admin-table {
   width: 100%;
   min-width: 620px;
   border-collapse: collapse;
 }
 
-.admin-table th,
-.admin-table td {
+.admin-reviews .admin-table th,
+.admin-reviews .admin-table td {
   padding: 0.85rem 1rem;
   text-align: left;
-  border-bottom: 1px solid var(--line, #dad9cd);
+  border-bottom: 1px solid var(--line, #dfe5df);
   vertical-align: top;
 }
 
-.admin-table tr:last-child td {
+.admin-reviews .admin-table tr:last-child td {
   border-bottom: 0;
 }
 
-.admin-table th {
-  background: #f4efe2;
-  font-size: 0.9rem;
+.admin-reviews .admin-table th {
+  background: var(--paper, #f6f7f4);
+  font-size: 0.88rem;
+  color: var(--muted, #55625a);
 }
 
 .status-badge {
   display: inline-block;
   padding: 0.2rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 700;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .status-badge.visible {
-  background: #e6f4ea;
-  color: #1e6b2c;
+  background: var(--brand-soft, #e7f1eb);
+  color: var(--brand, #1f5137);
 }
 
 .status-badge.hidden {
-  background: #fce8e6;
-  color: var(--accent, #aa4f32);
+  background: #fdf1ee;
+  color: #b42318;
 }
 
 .toggle-status-btn {
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 0.9rem;
   border-radius: 8px;
-  border: 1px solid #b7bdad;
-  background: #fff;
-  color: var(--ink, #263c32);
+  border: 1px solid var(--line, #dfe5df);
+  background: var(--surface, #ffffff);
+  color: var(--ink, #1c241f);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
 .toggle-status-btn:hover:not(:disabled) {
-  background: #e3ebdb;
+  background: var(--brand-soft, #e7f1eb);
+  border-color: var(--brand-border, #c5dbc9);
 }

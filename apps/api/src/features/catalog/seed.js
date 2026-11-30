@@ -36,6 +36,11 @@ export async function seedCatalog({ authorId }) {
       deletedAt: item.deleted ? (recipe.deletedAt ?? new Date()) : null,
       publishedAt: item.published ? (recipe.publishedAt ?? new Date()) : null,
     });
+    if (!recipe.ratingCount && item.sampleRating) {
+      recipe.ratingSum = item.sampleRating.sum;
+      recipe.ratingCount = item.sampleRating.count;
+      recipe.ratingAverage = Number((item.sampleRating.sum / item.sampleRating.count).toFixed(1));
+    }
     await recipe.save();
   }
 
