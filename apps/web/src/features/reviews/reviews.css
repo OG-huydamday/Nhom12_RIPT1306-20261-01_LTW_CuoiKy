@@ -71,9 +71,9 @@
 }
 
 .reviews-section button.star-btn[aria-pressed="true"] {
-  background: #254c39;
-  border-color: #254c39;
-  color: #fffdf7;
+  background: var(--accent, #c84b26);
+  border-color: var(--accent, #c84b26);
+  color: #fff;
 }
 
 .reviews-section .review-form textarea {
@@ -94,15 +94,15 @@
   padding: 0 1.4rem;
   border-radius: 999px;
   border: 0;
-  background: #254c39;
-  color: #fffdf7;
+  background: var(--accent, #c84b26);
+  color: #fff;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
 .reviews-section button.submit-btn:hover:not(:disabled) {
-  background: #1d3c2d;
+  background: var(--accent-dark, #a63b1c);
 }
 
 .reviews-section button.submit-btn:disabled {
@@ -143,7 +143,7 @@
 }
 
 .review-stars {
-  color: #b45309;
+  color: var(--gold, #c97a16);
   letter-spacing: 0.05em;
   font-weight: 700;
 }
@@ -198,9 +198,9 @@
 }
 
 .admin-tabs button[aria-pressed="true"] {
-  background: #254c39;
-  border-color: #254c39;
-  color: #fffdf7;
+  background: var(--accent, #c84b26);
+  border-color: var(--accent, #c84b26);
+  color: #fff;
 }
 
 .admin-filter-row {

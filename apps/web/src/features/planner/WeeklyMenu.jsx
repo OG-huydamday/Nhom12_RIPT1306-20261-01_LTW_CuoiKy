@@ -1,6 +1,18 @@
 import React, { useEffect, useState } from "react";
 import { Provider, useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
+import {
+  AlertCircle,
+  CalendarDays,
+  Moon,
+  Plus,
+  RefreshCw,
+  Save,
+  ShoppingCart,
+  Sun,
+  Sunrise,
+  Trash2,
+} from "lucide-react";
 import { useAuth } from "../../p3/auth";
 import { request, useResource, useDebounce } from "./useRecipes";
 import { actions, createMenuStore, monday, shopping } from "./weekStore";
@@ -15,6 +27,11 @@ const days = [
   "Chủ nhật",
 ];
 const slots = { breakfast: "Sáng", lunch: "Trưa", dinner: "Tối" };
+const slotIcons = {
+  breakfast: Sunrise,
+  lunch: Sun,
+  dinner: Moon,
+};
 
 function PickRecipe({ add, close }) {
   const [q, setQ] = useState(""),
@@ -66,30 +83,51 @@ function PickRecipe({ add, close }) {
 }
 function Checklist({ rows, skipped }) {
   const [checked, mark] = useState({});
+  const checkedCount = rows.filter((row) => checked[row.key]).length;
   return (
     <section className="week-shopping">
-      <h2>Danh sách đi chợ</h2>
+      <div className="week-shopping-head">
+        <h2>
+          <ShoppingCart size={22} aria-hidden="true" />
+          Danh sách đi chợ
+        </h2>
+        {rows.length > 0 && (
+          <span className="week-shopping-count">
+            Đã chọn {checkedCount}/{rows.length} nguyên liệu
+          </span>
+        )}
+      </div>
       {skipped > 0 && (
-        <p role="status">Đã bỏ qua {skipped} lượt món bị ẩn hoặc xóa.</p>
+        <p role="status" className="week-skip-note">
+          Đã bỏ qua {skipped} lượt món bị ẩn hoặc xóa.
+        </p>
       )}
-      {!rows.length && <p>Thêm món vào thực đơn để xem nguyên liệu cần mua.</p>}
-      {rows.map((row) => (
-        <label key={row.key}>
-          <input
-            type="checkbox"
-            checked={!!checked[row.key]}
-            onChange={() => mark({ ...checked, [row.key]: !checked[row.key] })}
-          />
-          {row.name} ·{" "}
-          {row.unit === null
-            ? "vừa đủ"
-            : row.quantity.toLocaleString("vi-VN", {
-                maximumFractionDigits: 2,
-              }) +
-              " " +
-              row.unit}
-        </label>
-      ))}
+      {!rows.length && (
+        <p className="muted-copy">
+          Thêm món vào thực đơn để xem nguyên liệu cần mua.
+        </p>
+      )}
+      <div className="week-shopping-list">
+        {rows.map((row) => (
+          <label key={row.key} className={checked[row.key] ? "is-checked" : ""}>
+            <input
+              type="checkbox"
+              checked={!!checked[row.key]}
+              onChange={() => mark({ ...checked, [row.key]: !checked[row.key] })}
+            />
+            <span>
+              <strong>{row.name}</strong> ·{" "}
+              {row.unit === null
+                ? "vừa đủ"
+                : row.quantity.toLocaleString("vi-VN", {
+                    maximumFractionDigits: 2,
+                  }) +
+                  " " +
+                  row.unit}
+            </span>
+          </label>
+        ))}
+      </div>
     </section>
   );
 }
@@ -217,25 +255,37 @@ function Editor() {
     dispatch(actions.open(menu.week));
     retry((n) => n + 1);
   }
+  const totalPlanned = menu.meals.reduce((sum, m) => sum + m.items.length, 0);
   return (
     <section className="wrap section week-page">
-      <h1>Thực đơn tuần</h1>
-      <label>
-        Tuần bắt đầu{" "}
-        <input
-          type="date"
-          value={menu.week}
-          disabled={busy}
-          onChange={(e) => weekChange(e.target.value)}
-        />
-      </label>
-      <p>
-        {menu.dirty
-          ? "Có thay đổi chưa lưu."
-          : "Chọn bữa để thêm món hoặc điều chỉnh khẩu phần."}
-      </p>
+      <div className="week-toolbar">
+        <div>
+          <h1>Thực đơn tuần</h1>
+          <p className="week-subtitle">
+            {menu.dirty
+              ? "Có thay đổi chưa lưu."
+              : "Chọn bữa để thêm món hoặc điều chỉnh khẩu phần."}
+          </p>
+        </div>
+        <div className="week-controls">
+          <label className="week-date-field">
+            <CalendarDays size={16} aria-hidden="true" />
+            <span>Tuần bắt đầu</span>
+            <input
+              type="date"
+              value={menu.week}
+              disabled={busy}
+              onChange={(e) => weekChange(e.target.value)}
+            />
+          </label>
+          <div className="week-summary" aria-label="Tóm tắt thực đơn">
+            <span>{totalPlanned} món đã xếp</span>
+            <span>{list.rows.length} nguyên liệu</span>
+          </div>
+        </div>
+      </div>
       {incoming && (
-        <p>
+        <p className="week-incoming">
           Chọn ô bữa để thêm món vừa xem.{" "}
           <button onClick={() => setParams({}, { replace: true })}>
             Hủy chọn món
@@ -258,53 +308,69 @@ function Editor() {
                   const items =
                     menu.meals.find((m) => m.day === day && m.slot === slot)
                       ?.items ?? [];
+                  const SlotIcon = slotIcons[slot] || Sun;
                   function edit(next) {
                     report("");
                     dispatch(actions.edit({ day, slot, items: next }));
                   }
                   return (
                     <div key={slot} className="week-cell">
-                      <h3>{label}</h3>
+                      <h3 className="week-meal-head">
+                        <SlotIcon size={15} aria-hidden="true" />
+                        <span>{label}</span>
+                      </h3>
                       {items.map((i, n) => (
-                        <div key={i.recipeId}>
-                          <strong>{i.snapshot.title}</strong>
+                        <div key={i.recipeId} className="week-item-card">
+                          <strong className="week-item-title">
+                            {i.snapshot.title}
+                          </strong>
                           {!i.available && (
-                            <p>Món đã ẩn/xóa · bỏ qua khi đi chợ</p>
+                            <p className="week-item-warn">
+                              <AlertCircle size={14} aria-hidden="true" />
+                              <span>Món đã ẩn/xóa · bỏ qua khi đi chợ</span>
+                            </p>
                           )}
-                          <label>
-                            Khẩu phần{" "}
-                            <select
-                              value={i.servings}
-                              onChange={(e) =>
-                                edit(
-                                  items.map((x, j) =>
-                                    n === j
-                                      ? {
-                                          ...x,
-                                          servings: Number(e.target.value),
-                                        }
-                                      : x,
-                                  ),
-                                )
+                          <div className="week-item-controls">
+                            <label>
+                              Khẩu phần{" "}
+                              <select
+                                value={i.servings}
+                                onChange={(e) =>
+                                  edit(
+                                    items.map((x, j) =>
+                                      n === j
+                                        ? {
+                                            ...x,
+                                            servings: Number(e.target.value),
+                                          }
+                                        : x,
+                                    ),
+                                  )
+                                }
+                              >
+                                {Array.from({ length: 50 }, (_, j) => (
+                                  <option key={j} value={j + 1}>
+                                    {j + 1}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <button
+                              type="button"
+                              className="week-remove-btn"
+                              onClick={() =>
+                                edit(items.filter((_, j) => j !== n))
                               }
                             >
-                              {Array.from({ length: 50 }, (_, j) => (
-                                <option key={j} value={j + 1}>
-                                  {j + 1}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-                          <button
-                            onClick={() =>
-                              edit(items.filter((_, j) => j !== n))
-                            }
-                          >
-                            Bỏ món
-                          </button>
+                              <Trash2 size={14} aria-hidden="true" />
+                              <span>Bỏ món</span>
+                            </button>
+                          </div>
                         </div>
                       ))}
                       <button
+                        type="button"
+                        className="week-add-btn"
                         disabled={items.length >= 5}
                         aria-label={"Thêm món " + dayName + " bữa " + label}
                         onClick={() =>
@@ -313,7 +379,8 @@ function Editor() {
                             : choose(day + slot)
                         }
                       >
-                        + Thêm món
+                        <Plus size={15} aria-hidden="true" />
+                        <span>Thêm món</span>
                       </button>
                       {cell === day + slot && (
                         <PickRecipe
@@ -327,16 +394,24 @@ function Editor() {
               </section>
             ))}
           </fieldset>
-          <button
-            className="btn"
-            onClick={save}
-            disabled={busy || !menu.dirty || menu.status === "conflict"}
-          >
-            {menu.status === "saving" ? "Đang lưu…" : "Lưu thực đơn"}
-          </button>
-          {menu.status === "conflict" && (
-            <button onClick={reload}>Tải bản mới</button>
-          )}
+          <div className="week-save-bar">
+            <button
+              className="btn"
+              onClick={save}
+              disabled={busy || !menu.dirty || menu.status === "conflict"}
+            >
+              <Save size={16} aria-hidden="true" />
+              <span>
+                {menu.status === "saving" ? "Đang lưu…" : "Lưu thực đơn"}
+              </span>
+            </button>
+            {menu.status === "conflict" && (
+              <button type="button" onClick={reload}>
+                <RefreshCw size={15} aria-hidden="true" />
+                <span>Tải bản mới</span>
+              </button>
+            )}
+          </div>
           <Checklist key={menu.week + JSON.stringify(list)} {...list} />
         </>
       )}
@@ -357,15 +432,21 @@ export function WeeklyMenuPage() {
   if (loading) return <p className="wrap section">Đang đọc tài khoản…</p>;
   if (!session)
     return (
-      <section className="wrap section">
-        <h1>Thực đơn tuần</h1>
-        <Link
-          className="btn"
-          to="/dang-nhap"
-          state={{ returnTo: location.pathname + location.search }}
-        >
-          Đăng nhập để lập thực đơn
-        </Link>
+      <section className="wrap section week-page">
+        <div className="week-empty-card">
+          <h1>Thực đơn tuần</h1>
+          <p>
+            Xếp món cho 7 ngày (Sáng, Trưa, Tối), tự nhân khẩu phần và tổng hợp
+            danh sách nguyên liệu đi chợ gọn trong một màn hình.
+          </p>
+          <Link
+            className="btn"
+            to="/dang-nhap"
+            state={{ returnTo: location.pathname + location.search }}
+          >
+            Đăng nhập để lập thực đơn
+          </Link>
+        </div>
       </section>
     );
   return <MemberPlanner key={session.user.id} />;

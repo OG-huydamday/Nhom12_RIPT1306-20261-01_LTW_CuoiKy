@@ -1,11 +1,29 @@
 /* global URLSearchParams, window */
 import React, { useState, useEffect, useRef } from "react";
+import {
+  UtensilsCrossed,
+  Search,
+  Heart,
+  CalendarDays,
+  Soup,
+  Leaf,
+  Zap,
+  CakeSlice,
+  CupSoda,
+  CheckCircle2,
+  BookmarkCheck,
+  CalendarCheck,
+  ShoppingBag,
+  ShoppingBasket,
+  Plus,
+} from "lucide-react";
 
 import {
   HashRouter,
   Routes,
   Route,
   Link,
+  NavLink,
   Outlet,
   useLocation,
   useNavigate,
@@ -102,10 +120,11 @@ function Shell() {
             <Icon name="menu" />
           </button>
           <nav className={open ? "open" : ""}>
-            <Link to="/">Trang chủ</Link>
-            <Link to="/kham-pha">Khám phá</Link>
-            <Link to="/thuc-don">Thực đơn tuần</Link>
-            <Link to="/yeu-thich">Yêu thích</Link>
+            <NavLink end to="/">Trang chủ</NavLink>
+            <NavLink to="/kham-pha">Khám phá</NavLink>
+            <NavLink to="/thuc-don">Thực đơn tuần</NavLink>
+            <NavLink to="/yeu-thich">Yêu thích</NavLink>
+            <NavLink to="/cong-thuc-cua-toi">Công thức của tôi</NavLink>
           </nav>
           {session ? (
             <div className="account-actions">
@@ -127,16 +146,35 @@ function Shell() {
         <Outlet />
       </main>
       <footer>
-        <div className="wrap foot">
-          <Brand />
-          <span>Sổ tay dành cho căn bếp Việt</span>
-          <div className="foot-links">
+        <div className="wrap foot-grid">
+          <div className="foot-brand">
+            <Brand />
+            <p>
+              Sổ tay dành cho căn bếp Việt — tìm món từ nguyên liệu sẵn có, lưu món hợp vị,
+              lên thực đơn cả tuần và gom danh sách đi chợ gọn nhẹ.
+            </p>
+          </div>
+          <div className="foot-col">
+            <h3>Khám phá</h3>
+            <Link to="/kham-pha">Tìm công thức</Link>
+            <Link to="/thuc-don">Thực đơn tuần</Link>
+            <Link to="/yeu-thich">Món yêu thích</Link>
+            <Link to="/cong-thuc-cua-toi">Công thức của tôi</Link>
+            <Link to="/cong-thuc/moi">Viết món mới</Link>
+          </div>
+          <div className="foot-col">
+            <h3>Thông tin</h3>
             {sections.map(([id, label]) => (
               <Link key={id} to={"/?muc=" + id}>
                 {label}
               </Link>
             ))}
+            {!session && <Link to="/dang-nhap">Đăng nhập</Link>}
           </div>
+        </div>
+        <div className="wrap foot-bottom">
+          <span>Bếp Nhà · Sổ tay công thức nấu ăn cộng đồng</span>
+          <span>Dữ liệu và ảnh món minh họa phục vụ trải nghiệm</span>
         </div>
       </footer>
     </>
@@ -175,15 +213,15 @@ function BenefitCarousel() {
   );
 }
 
+const HERO_TAGS = ["Phở bò", "Bún thịt nướng", "Canh chua", "Trứng chiên", "Sinh tố"];
+
 function Hero() {
   const [name,setName]=useState("");
   const navigate=useNavigate();
   return (
     <section className="hero">
       <div>
-        <div className="kicker">
-          <i /> CẨM NANG BẾP NHÀ
-        </div>
+        <div className="kicker">Sổ tay nấu ăn gia đình</div>
         <h1>
           Hôm nay,
           <br />
@@ -198,9 +236,22 @@ function Hero() {
           navigate(name.trim()?"/kham-pha?q="+encodeURIComponent(name.trim()):"/kham-pha");
         }}>
           <label htmlFor="home-recipe-name">Tìm món theo tên</label>
-          <input id="home-recipe-name" placeholder="Ví dụ: trứng chiên" maxLength={120} value={name} onChange={event=>setName(event.target.value)}/>
-          <button className="btn shine">Khám phá sổ tay <Icon name="arrow"/></button>
+          <input id="home-recipe-name" placeholder="Ví dụ: trứng chiên, phở bò" maxLength={120} value={name} onChange={event=>setName(event.target.value)}/>
+          <button className="btn">Khám phá sổ tay <Icon name="arrow"/></button>
         </form>
+        <div className="hero-quick-tags" aria-label="Gợi ý tìm nhanh">
+          <span>Gợi ý:</span>
+          {HERO_TAGS.map((tag) => (
+            <Link key={tag} to={`/kham-pha?q=${encodeURIComponent(tag)}`}>
+              {tag}
+            </Link>
+          ))}
+        </div>
+        <ul className="hero-notes" aria-label="Điểm nổi bật">
+          <li><CheckCircle2 size={15} aria-hidden="true" /> 12+ món kèm định lượng</li>
+          <li><CheckCircle2 size={15} aria-hidden="true" /> Tìm theo tủ lạnh</li>
+          <li><CheckCircle2 size={15} aria-hidden="true" /> Tự gom danh sách đi chợ</li>
+        </ul>
       </div>
       <BenefitCarousel />
     </section>
@@ -209,31 +260,43 @@ function Hero() {
 const features = [
   {
     name: "Khám phá",
+    icon: Search,
+    to: "/kham-pha",
+    cta: "Mở tìm kiếm",
     title: "Bắt đầu từ tủ lạnh",
     desc: "Chọn những nguyên liệu đang có. Những món khớp nhiều nguyên liệu hơn sẽ xuất hiện trước.",
     label: "Nguyên liệu gợi ý",
-    rows: ["Trứng gà", "Cà chua", "Hành lá"],
+    rows: ["Trứng gà · 2 quả", "Cà chua · 2 quả", "Hành lá · 1 nhánh"],
   },
   {
     name: "Yêu thích",
+    icon: Heart,
+    to: "/yeu-thich",
+    cta: "Mở món đã lưu",
     title: "Giữ lại món hợp vị",
     desc: "Lưu các công thức bạn muốn nấu lại vào một bộ sưu tập riêng.",
     label: "Bộ sưu tập mẫu",
-    rows: ["Đậu phụ sốt cà chua", "Canh rau ngót", "Trứng hấp nấm"],
+    rows: ["Đậu hũ sốt cà chua", "Canh bí đỏ thịt bằm", "Bún thịt nướng sả"],
   },
   {
     name: "Thực đơn tuần",
+    icon: CalendarDays,
+    to: "/thuc-don",
+    cta: "Lập thực đơn ngay",
     title: "Xếp món cho cả tuần",
     desc: "Sắp xếp bữa sáng, trưa và tối cho từng ngày để biết trước cần chuẩn bị gì.",
     label: "Thực đơn thứ Hai",
     rows: [
-      "Sáng · Bánh mì trứng",
-      "Trưa · Cơm gà + dưa leo + canh rau ngót",
-      "Tối · Cơm trắng + cá kho + canh bí đỏ",
+      "Sáng · Phở bò tái chín",
+      "Trưa · Gà kho gừng & Canh chua",
+      "Tối · Trứng chiên cà chua",
     ],
   },
   {
     name: "Đi chợ",
+    icon: ShoppingBasket,
+    to: "/thuc-don",
+    cta: "Xem danh sách đi chợ",
     title: "Gom gọn từng nguyên liệu",
     desc: "Nguyên liệu trùng tên và đơn vị trong thực đơn được cộng lại để bạn dễ mua đủ lượng.",
     label: "Danh sách đi chợ mẫu",
@@ -245,30 +308,38 @@ function Features() {
     f = features[idx];
   return (
     <section id="tinh-nang" className="wrap section">
-      <div className="kicker">
-        <i /> TÍNH NĂNG
-      </div>
+      <div className="kicker">Tính năng</div>
       <h2>Mở sổ tay của bạn</h2>
       <div className="tabs" aria-label="Xem trước tính năng">
-        {features.map((item, i) => (
-          <button
-            key={item.name}
-            aria-pressed={idx === i}
-            onClick={() => select(i)}
-          >
-            {item.name}
-          </button>
-        ))}
+        {features.map((item, i) => {
+          const TabIcon = item.icon;
+          return (
+            <button
+              key={item.name}
+              aria-pressed={idx === i}
+              onClick={() => select(i)}
+            >
+              <TabIcon size={16} aria-hidden="true" />
+              {item.name}
+            </button>
+          );
+        })}
       </div>
       <div className="panel" aria-live="polite">
         <div>
           <h3>{f.title}</h3>
           <p>{f.desc}</p>
+          <Link className="btn panel-cta" to={f.to}>
+            {f.cta}
+          </Link>
         </div>
         <div className="sample">
           <b>{f.label}</b>
           {f.rows.map((r) => (
-            <span key={r}>{r}</span>
+            <span key={r}>
+              <CheckCircle2 size={15} aria-hidden="true" />
+              {r}
+            </span>
           ))}
         </div>
       </div>
@@ -289,23 +360,97 @@ const faqs = [
     "Thành viên có thể lưu món yêu thích, lập thực đơn tuần và tạo danh sách đi chợ từ các bữa đã chọn.",
   ],
 ];
+const CATEGORY_META = {
+  "Món chính": { icon: UtensilsCrossed, note: "Đậm vị cơm nhà" },
+  "Canh - Súp": { icon: Soup, note: "Thanh mát tròn bữa" },
+  "Món chay": { icon: Leaf, note: "Nhẹ nhàng dinh dưỡng" },
+  "Món nhanh": { icon: Zap, note: "Gọn trong 15 phút" },
+  "Tráng miệng": { icon: CakeSlice, note: "Ngọt dịu cuối bữa" },
+  "Đồ uống": { icon: CupSoda, note: "Giải nhiệt mát lành" },
+};
+
 function Home() {
   const { session } = useAuth();
+  const [showcase, setShowcase] = useState(fixture.recipeList.items);
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    const controller = new globalThis.AbortController();
+    globalThis
+      .fetch("/api/recipes?limit=12", { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!controller.signal.aborted && data?.items?.length) {
+          setShowcase(data.items);
+        }
+      })
+      .catch(() => {});
+    globalThis
+      .fetch("/api/categories", { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!controller.signal.aborted && data?.items?.length) {
+          setCategories(data.items);
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  const countsByCat = showcase.reduce((acc, item) => {
+    const name = item.category?.name;
+    if (name) acc[name] = (acc[name] || 0) + 1;
+    return acc;
+  }, {});
+
   return (
     <>
       <Hero />
-      <RecipeCards items={fixture.recipeList.items} />
+      {categories.length > 0 && (
+        <section className="wrap section cat-showcase" aria-labelledby="cat-heading">
+          <div className="recipe-section-head">
+            <div>
+              <div className="kicker">Chọn theo nhóm món</div>
+              <h2 id="cat-heading">Khám phá theo danh mục</h2>
+            </div>
+            <Link className="recipe-sample-link" to="/cong-thuc/moi">
+              <Plus size={16} aria-hidden="true" /> Chia sẻ công thức mới
+            </Link>
+          </div>
+          <div className="cat-grid">
+            {categories.map((cat) => {
+              const meta = CATEGORY_META[cat.name] || { icon: UtensilsCrossed, note: "Món ngon chọn lọc" };
+              const CatIcon = meta.icon;
+              const count = countsByCat[cat.name] || 0;
+              return (
+                <Link
+                  key={cat.id}
+                  className="cat-tile"
+                  to={`/kham-pha?category=${encodeURIComponent(cat.id)}`}
+                >
+                  <CatIcon size={20} aria-hidden="true" />
+                  <div className="cat-tile-text">
+                    <strong>{cat.name}</strong>
+                    <small>{count > 0 ? `${count} món · ${meta.note}` : meta.note}</small>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+      <RecipeCards items={showcase} />
       <Features />
-      <section className="wrap cta shine">
+      <section className="wrap cta">
         <div>
           <h2>Góc bếp của riêng bạn</h2>
           <p>Lưu món hợp vị và lên thực đơn cho những ngày tới.</p>
         </div>
         <Link
           className="btn light"
-          to={session ? "/?muc=tinh-nang" : "/dang-nhap"}
+          to={session ? "/cong-thuc/moi" : "/dang-nhap"}
         >
-          {session ? "Xem tính năng" : "Đăng nhập vào sổ tay"}{" "}
+          {session ? "Viết công thức mới" : "Đăng nhập vào sổ tay"}{" "}
           <Icon name="arrow" />
         </Link>
       </section>
@@ -362,7 +507,7 @@ function Login({ signingUp = false }) {
       const target=intent?.returnTo;
       navigate(
         typeof target === "string" &&
-          /^\/(?:thuc-don|kham-pha|yeu-thich|quan-tri\/danh-gia|cong-thuc\/[a-f0-9]{24})(?:\?|$)/.test(target)
+          /^\/(?:thuc-don|kham-pha|yeu-thich|cong-thuc-cua-toi|cong-thuc\/moi|cong-thuc\/[a-f0-9]{24}(?:\/sua)?|quan-tri\/(?:cong-thuc|danh-gia|loai-mon))(?:\?|$)/.test(target)
           ? target
           : "/",
         { replace: true }
@@ -376,15 +521,25 @@ function Login({ signingUp = false }) {
   return (
     <div className="login wrap">
       <aside>
-        <div className="kicker">
-          <i /> SỔ TAY CÁ NHÂN
-        </div>
+        <div className="kicker">Sổ tay cá nhân</div>
         <h2>
-          Trở về
-          <br />
-          <em>góc bếp quen.</em>
+          Trở về <em>góc bếp quen.</em>
         </h2>
         <p>Những món ngon bạn muốn lưu lại bắt đầu từ đây.</p>
+        <ul className="login-points">
+          <li>
+            <BookmarkCheck size={18} aria-hidden="true" />
+            <span>Lưu bộ sưu tập công thức hợp vị gia đình</span>
+          </li>
+          <li>
+            <CalendarCheck size={18} aria-hidden="true" />
+            <span>Xếp thực đơn 7 ngày × 3 bữa rõ ràng</span>
+          </li>
+          <li>
+            <ShoppingBag size={18} aria-hidden="true" />
+            <span>Tự động gộp nguyên liệu đi chợ nhanh gọn</span>
+          </li>
+        </ul>
       </aside>
       <form onSubmit={submit} noValidate>
         <h1>{signingUp ? "Đăng ký" : "Đăng nhập"}</h1>
@@ -426,7 +581,7 @@ function Login({ signingUp = false }) {
         <p role="alert" className="error">
           {error}
         </p>
-        <button disabled={busy || loading} className="btn shine">
+        <button disabled={busy || loading} className="btn">
           {busy ? "Đang xử lý…" : signingUp ? "Đăng ký" : "Đăng nhập"} <Icon name="arrow" />
         </button>
         <Link className="back" state={intent} to={signingUp ? "/dang-nhap" : "/dang-ky"}>

@@ -1,4 +1,4 @@
-// Dữ liệu minh họa cho môi trường phát triển và demo. Ảnh để trống, UI hiển thị ảnh thay thế.
+// Dữ liệu minh họa cho môi trường phát triển và demo.
 // Chỉ số đánh giá không seed ở đây: P1 tạo Review thật rồi mới có điểm.
 
 const ing = (name, quantity, unit) => ({ name, quantity, unit });
@@ -11,11 +11,13 @@ export const seedCategories = [
   { name: 'Món chay', slug: 'mon-chay', icon: '🥬' },
   { name: 'Món nhanh', slug: 'mon-nhanh', icon: '⚡' },
   { name: 'Tráng miệng', slug: 'trang-mieng', icon: '🍮' },
+  { name: 'Đồ uống', slug: 'do-uong', icon: '🍹' },
 ];
 
 const eggTomato = {
   title: 'Trứng chiên cà chua',
   summary: 'Món trứng đơn giản cho bữa tối.',
+  image: '/images/trung-chien-ca-chua.jpg',
   categorySlug: 'mon-chinh',
   prepMinutes: 5,
   cookMinutes: 10,
@@ -36,6 +38,7 @@ const eggTomato = {
 const waterSpinach = {
   title: 'Rau muống xào tỏi',
   summary: 'Rau muống xào lửa lớn, giòn và thơm mùi tỏi.',
+  image: '/images/rau-muong-xao-toi.jpg',
   categorySlug: 'mon-nhanh',
   prepMinutes: 5,
   cookMinutes: 5,
@@ -55,6 +58,7 @@ const waterSpinach = {
 const fishSoup = {
   title: 'Canh chua cá',
   summary: 'Canh chua thanh vị me, ăn nóng với cơm trắng.',
+  image: '/images/canh-chua-ca.jpg',
   categorySlug: 'canh-sup',
   prepMinutes: 15,
   cookMinutes: 20,
@@ -93,6 +97,7 @@ export const seedRecipes = [
     published: {
       title: 'Canh bí đỏ thịt bằm',
       summary: 'Canh ngọt dịu từ bí đỏ, hợp bữa cơm gia đình.',
+      image: '/images/canh-bi-do-thit-bam.jpg',
       categorySlug: 'canh-sup',
       prepMinutes: 10,
       cookMinutes: 20,
@@ -117,6 +122,7 @@ export const seedRecipes = [
     published: {
       title: 'Gà kho gừng',
       summary: 'Gà kho đậm đà với gừng, ăn kèm cơm nóng.',
+      image: '/images/ga-kho-gung.jpg',
       categorySlug: 'mon-chinh',
       prepMinutes: 15,
       cookMinutes: 35,
@@ -141,6 +147,7 @@ export const seedRecipes = [
     published: {
       title: 'Đậu hũ sốt cà chua',
       summary: 'Món chay dễ làm, đậu hũ chiên vàng sốt cà chua.',
+      image: '/images/dau-hu-sot-ca-chua.jpg',
       categorySlug: 'mon-chay',
       prepMinutes: 10,
       cookMinutes: 15,
@@ -165,6 +172,7 @@ export const seedRecipes = [
     published: {
       title: 'Chè chuối nước cốt dừa',
       summary: 'Chè chuối ngọt béo, ăn nóng hoặc lạnh đều ngon.',
+      image: '/images/che-chuoi-nuoc-cot-dua.jpg',
       categorySlug: 'trang-mieng',
       prepMinutes: 10,
       cookMinutes: 25,
@@ -180,6 +188,137 @@ export const seedRecipes = [
         'Pha nước cốt dừa với muối, rưới lên chè khi dọn ra.',
       ),
       tags: ['chè', 'tráng miệng'],
+    },
+  },
+  {
+    seedKey: 'bun-thit-nuong-sa',
+    moderationStatus: 'approved',
+    publishedVersion: 1,
+    published: {
+      title: 'Bún thịt nướng sả',
+      summary: 'Thịt vai ướp sả thơm lừng ăn cùng bún tươi, dưa leo giòn và nước mắm chua ngọt.',
+      image: '/images/bun-thit-nuong.jpg',
+      categorySlug: 'mon-chinh',
+      prepMinutes: 25,
+      cookMinutes: 15,
+      difficulty: 'Vừa',
+      servings: 2,
+      ingredients: [
+        ing('Thịt vai heo', 300, 'g'), ing('Bún tươi', 350, 'g'), ing('Sả', 2, 'nhánh'),
+        ing('Dưa leo', 1, 'quả'), ing('Nước mắm', 2, 'muỗng canh'), ing('Đường', 1, 'muỗng canh'),
+        ing('Chanh', 1, 'quả'), ing('Dầu ăn', 1, 'muỗng canh'),
+      ],
+      steps: steps(
+        'Thái mỏng thịt ngang thớ. Băm sả, trộn với thịt, một nửa nước mắm, một nửa đường và dầu rồi ướp 20 phút.',
+        'Thái dưa leo. Pha phần nước mắm và đường còn lại với nước cốt chanh cùng 4 muỗng canh nước ấm.',
+        'Làm nóng chảo, áp chảo thịt từng mẻ đến khi chín xém vàng thơm.',
+        'Chia bún và dưa leo vào tô, xếp thịt lên trên và rưới nước mắm ngay trước khi ăn.',
+      ),
+      tags: ['bún', 'thịt nướng'],
+    },
+  },
+  {
+    seedKey: 'pho-bo-tai-chin',
+    moderationStatus: 'approved',
+    publishedVersion: 1,
+    published: {
+      title: 'Phở bò tái chín',
+      summary: 'Tô phở nóng hổi với nước dùng thơm gừng hồi, thịt bò mềm ngọt cho bữa sáng đậm vị.',
+      image: '/images/pho-bo.jpg',
+      categorySlug: 'mon-chinh',
+      prepMinutes: 10,
+      cookMinutes: 20,
+      difficulty: 'Vừa',
+      servings: 2,
+      ingredients: [
+        ing('Bánh phở tươi', 350, 'g'), ing('Thịt bò thái mỏng', 180, 'g'), ing('Nước dùng bò', 1, 'l'),
+        ing('Gừng', 20, 'g'), ing('Hành tây', 0.5, 'củ'), toTaste('Hoa hồi'),
+        ing('Nước mắm', 1, 'muỗng canh'), ing('Hành lá', 2, 'nhánh'),
+      ],
+      steps: steps(
+        'Áp mặt cắt hành tây và gừng lên chảo khô cho thơm, rang nhanh hoa hồi khoảng 30 giây.',
+        'Cho gia vị thơm vào nước dùng, đun sôi rồi hạ lửa 15 phút, vớt bỏ xác gia vị và nêm nước mắm.',
+        'Trụng bánh phở, để ráo rồi chia vào tô. Nhúng thịt bò vào nước dùng đang sôi cho vừa chín tới.',
+        'Xếp bò lên phở, thêm hành lá thái nhỏ và chan nước dùng nóng.',
+      ),
+      tags: ['phở', 'bò'],
+    },
+  },
+  {
+    seedKey: 'salad-rau-cu',
+    moderationStatus: 'approved',
+    publishedVersion: 1,
+    published: {
+      title: 'Salad rau củ giòn mát',
+      summary: 'Đĩa rau củ tươi nhiều màu kết hợp sốt dầu ô liu chanh nhẹ nhàng cho bữa trưa thanh đạm.',
+      image: '/salad.jpg',
+      categorySlug: 'mon-chay',
+      prepMinutes: 10,
+      cookMinutes: 0,
+      difficulty: 'Dễ',
+      servings: 2,
+      ingredients: [
+        ing('Xà lách', 150, 'g'), ing('Cà chua bi', 100, 'g'), ing('Dưa leo', 1, 'quả'),
+        ing('Bơ sáp', 0.5, 'quả'), ing('Dầu ô liu', 1, 'muỗng canh'), ing('Chanh', 0.5, 'quả'),
+        toTaste('Muối'),
+      ],
+      steps: steps(
+        'Rửa sạch xà lách và cà chua bi, để thật ráo nước. Thái lát dưa leo và bơ.',
+        'Khuấy đều dầu ô liu, nước cốt chanh và chút muối làm phần sốt trộn.',
+        'Xếp rau củ ra đĩa, rưới sốt ngay trước khi dùng để giữ độ giòn.',
+      ),
+      tags: ['salad', 'chay', 'nhanh'],
+    },
+  },
+  {
+    seedKey: 'sinh-to-xoai-cam',
+    moderationStatus: 'approved',
+    publishedVersion: 1,
+    published: {
+      title: 'Sinh tố xoài cam',
+      summary: 'Xoài chín tạo độ sánh mịn, cam tươi thêm vị chua nhẹ mát lành cho ngày mới.',
+      image: '/images/sinh-to-xoai-cam.jpg',
+      categorySlug: 'do-uong',
+      prepMinutes: 10,
+      cookMinutes: 0,
+      difficulty: 'Dễ',
+      servings: 2,
+      ingredients: [
+        ing('Xoài chín', 250, 'g'), ing('Cam', 2, 'quả'), ing('Sữa chua không đường', 100, 'g'),
+        ing('Đá viên', 60, 'g'),
+      ],
+      steps: steps(
+        'Gọt vỏ xoài, cắt miếng nhỏ. Vắt cam lấy nước, bỏ hạt.',
+        'Xay nhuyễn xoài, nước cam và sữa chua; thêm đá viên xay nhanh tới độ sánh mong muốn.',
+        'Rót ra ly và thưởng thức ngay khi còn lạnh.',
+      ),
+      tags: ['sinh tố', 'đồ uống'],
+    },
+  },
+  {
+    seedKey: 'creme-brulee',
+    moderationStatus: 'approved',
+    publishedVersion: 1,
+    published: {
+      title: 'Kem trứng nướng caramel',
+      summary: 'Lớp kem béo mịn mượt mà dưới mặt đường caramel giòn tan.',
+      image: '/images/creme-brulee.jpg',
+      categorySlug: 'trang-mieng',
+      prepMinutes: 25,
+      cookMinutes: 35,
+      difficulty: 'Vừa',
+      servings: 4,
+      ingredients: [
+        ing('Kem tươi', 300, 'ml'), ing('Lòng đỏ trứng', 3, 'quả'), ing('Đường', 55, 'g'),
+        ing('Vani', 0.5, 'muỗng cà phê'),
+      ],
+      steps: steps(
+        'Làm nóng lò ở 150°C. Đun ấm kem tươi với vani, đánh nhẹ lòng đỏ trứng với 40 g đường.',
+        'Rót kem ấm từ từ vào trứng, lọc qua rây và chia vào bốn khuôn sứ.',
+        'Đặt khuôn vào khay nước nóng, nướng cách thủy 30–35 phút đến khi mép se lại.',
+        'Để nguội rồi làm lạnh tối thiểu 3 giờ; rắc phần đường còn lại và khò vàng mặt trước khi ăn.',
+      ),
+      tags: ['tráng miệng', 'bánh'],
     },
   },
 

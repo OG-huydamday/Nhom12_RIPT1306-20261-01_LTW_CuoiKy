@@ -25,9 +25,9 @@
 }
 
 .admin-subnav a.active {
-  background: #254c39;
-  border-color: #254c39;
-  color: #fffdf7;
+  background: var(--accent, #c84b26);
+  border-color: var(--accent, #c84b26);
+  color: #fff;
 }
 
 .admin-toolbar {
@@ -297,8 +297,8 @@
   padding: 0 1.25rem;
   border-radius: 999px;
   border: 0;
-  background: #254c39;
-  color: #fffdf7;
+  background: var(--accent, #c84b26);
+  color: #fff;
   font-weight: 700;
 }
 
