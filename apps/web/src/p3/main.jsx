@@ -514,8 +514,17 @@ function CategoryTileCard({ cat, meta, count, images, catIndex }) {
       data-tone={meta.tone}
       to={`/kham-pha?category=${encodeURIComponent(cat.id)}`}
     >
+      <div className="cat-tile-info">
+        <div className="cat-tile-text">
+          <strong>{cat.name}</strong>
+          <small>{count > 0 ? `${count} món` : meta.note}</small>
+        </div>
+        <span className="cat-tile-badge" aria-hidden="true">
+          <CatIcon size={18} strokeWidth={2} />
+        </span>
+      </div>
       {slideImages.length > 0 && (
-        <div className="cat-tile-bg" aria-hidden="true">
+        <div className="cat-tile-dish" aria-hidden="true">
           {slideImages.map((src, idx) => (
             <img
               key={src}
@@ -527,19 +536,6 @@ function CategoryTileCard({ cat, meta, count, images, catIndex }) {
           ))}
         </div>
       )}
-      <div className="cat-tile-scrim" aria-hidden="true" />
-      <div className="cat-tile-content">
-        <div className="cat-tile-top">
-          <span className="cat-tile-badge" aria-hidden="true">
-            <CatIcon size={24} strokeWidth={2} />
-          </span>
-          {count > 0 && <span className="cat-tile-count">{count} món</span>}
-        </div>
-        <div className="cat-tile-text">
-          <strong>{cat.name}</strong>
-          <small>{meta.note}</small>
-        </div>
-      </div>
     </Link>
   );
 }

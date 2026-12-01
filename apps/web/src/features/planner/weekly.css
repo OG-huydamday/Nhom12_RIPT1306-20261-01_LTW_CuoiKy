@@ -214,16 +214,78 @@
   border: 1px solid var(--line);
 }
 
+.week-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.week-picker-head h3 {
+  margin: 0;
+}
+
+.week-page button.week-picker-close {
+  font-size: 14px;
+  padding: 6px 12px;
+}
+
+.week-picker label {
+  display: grid;
+  align-items: stretch;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
 .week-picker input {
   width: 100%;
+  margin-top: 0;
 }
 
 .week-picker ul {
   padding-left: 0;
   list-style: none;
-  margin: 8px 0 0;
+  margin: 10px 0 0;
   display: grid;
   gap: 6px;
+  transition: opacity 150ms ease;
+}
+
+.week-picker ul.is-updating {
+  opacity: 0.55;
+}
+
+.week-picker ul button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.week-picker-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.week-page button.week-picker-nav {
+  min-width: 44px;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  justify-content: center;
+}
+
+.week-picker-page {
+  min-width: 48px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
 }
 
 .week-shopping {

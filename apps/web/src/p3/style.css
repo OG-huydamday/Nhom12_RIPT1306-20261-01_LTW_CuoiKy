@@ -111,16 +111,21 @@ nav a.active {
   flex: none;
 }
 
-/* Hero đầu trang dùng nền --tomato, chữ trắng, nút chính --mango, focus trắng */
+/* Hero đầu trang dùng chuyển sắc --tomato -> --tomato-dark + chấm nhẹ, không spotlight sau đồ ăn */
 .hero {
-  background: var(--tomato);
+  background-color: var(--tomato);
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--cream) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(135deg, var(--tomato) 0%, color-mix(in srgb, var(--tomato) 58%, var(--tomato-dark)) 55%, var(--tomato-dark) 100%);
+  background-size: 24px 24px, 100% 100%;
+  border-bottom: 3px solid var(--mango);
   color: var(--surface);
-  padding-inline: max(16px, calc((100% - 1120px) / 2));
+  padding-inline: max(24px, calc((100% - 1040px) / 2));
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
   align-items: center;
-  gap: 36px;
-  padding-block: 40px;
+  gap: 42px;
+  padding-block: 44px;
 }
 
 .hero-copy {
@@ -360,20 +365,18 @@ nav a.active {
 .hero-collage-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  width: min(100%, 380px);
-  padding: 2px 8px 2px 14px;
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: var(--shadow-sm);
+  justify-content: center;
+  gap: 12px;
+  width: auto;
+  max-width: 100%;
+  padding: 0 6px;
+  color: var(--surface);
 }
 
 .hero-collage-caption {
   font-size: 14px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--surface);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -396,7 +399,7 @@ nav a.active {
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--tomato);
+  color: var(--surface);
 }
 
 .hero-collage-dot {
@@ -412,16 +415,16 @@ nav a.active {
 
 .hero-collage-dot i {
   display: block;
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-pill);
-  background: var(--line);
+  width: 10px;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.45);
   transition: width 220ms ease, background-color 220ms ease;
 }
 
 .hero-collage-dot[aria-pressed="true"] i {
-  width: 18px;
-  background: var(--tomato);
+  width: 24px;
+  background: var(--mango);
 }
 
 /* Section chung */
@@ -489,6 +492,12 @@ em {
 .cat-tile {
   position: relative;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 128px;
+  padding: 16px 6px 16px 20px;
   border-radius: var(--radius-card);
   background: var(--tile-tint, var(--surface));
   box-shadow: var(--shadow-sm);
@@ -503,75 +512,24 @@ em {
 .cat-tile[data-tone="mango"] { --tile-tint: var(--pastel-mango); }
 .cat-tile[data-tone="berry"] { --tile-tint: var(--pastel-berry); }
 
-.cat-tile-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.cat-tile-bg img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 75% center;
-  opacity: 0;
-  transform: scale(1.06);
-  transition: opacity 900ms ease-in-out, transform 4.5s ease-out;
-}
-
-.cat-tile-bg img.is-active {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.cat-tile:hover .cat-tile-bg img.is-active {
-  transform: scale(1.07);
-}
-
-.cat-tile-scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: linear-gradient(
-    96deg,
-    var(--tile-tint, var(--surface)) 0%,
-    var(--tile-tint, var(--surface)) 36%,
-    color-mix(in srgb, var(--tile-tint, var(--surface)) 58%, transparent) 54%,
-    transparent 74%
-  );
-  transition: opacity 220ms ease;
-}
-
-.cat-tile-content {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 15px 16px;
-  min-height: 118px;
-}
-
 .cat-tile:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-card);
 }
 
-.cat-tile-top {
+.cat-tile-info {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
 }
 
 .cat-tile-badge {
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: var(--teal);
   color: var(--surface);
@@ -586,26 +544,16 @@ em {
 .cat-tile[data-tone="mango"] .cat-tile-badge { background: var(--mango); color: var(--ink); }
 .cat-tile[data-tone="berry"] .cat-tile-badge { background: var(--berry); color: var(--surface); }
 
-.cat-tile-count {
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
 .cat-tile-text {
   display: grid;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
 }
 
 .cat-tile-text strong {
   color: var(--ink);
   font-family: var(--heading-font);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 1.25;
 }
@@ -619,9 +567,58 @@ em {
   text-overflow: ellipsis;
 }
 
+.cat-tile-dish {
+  position: relative;
+  width: 124px;
+  height: 124px;
+  margin-block: -12px;
+  margin-right: -12px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+  border: 2px solid var(--surface);
+  background: var(--surface);
+  box-shadow: 0 4px 12px rgba(43, 26, 18, 0.14);
+}
+
+.cat-tile-dish img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 850ms ease-in-out, transform 0.35s ease;
+}
+
+.cat-tile-dish img.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.cat-tile:hover .cat-tile-dish img.is-active {
+  transform: scale(1.07);
+}
+
+@media (max-width: 480px) {
+  .cat-tile-dish {
+    width: 108px;
+    height: 108px;
+    margin-right: -10px;
+  }
+}
+
 /* Banner Tủ lạnh còn gì?: nền xanh lá --leaf, chữ trắng, nút chính vàng --mango chữ --ink */
 .fridge-banner-wrap {
-  padding-block: 10px 4px;
+  padding-block: 10px 44px;
+}
+
+.home-recipes-band {
+  background: var(--cream-soft);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding-block: 42px;
 }
 
 .fridge-banner {

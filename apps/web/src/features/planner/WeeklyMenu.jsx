@@ -4,6 +4,8 @@ import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   Moon,
   Plus,
   RefreshCw,
@@ -41,9 +43,27 @@ function PickRecipe({ add, close }) {
   const result = useResource(
     "/recipes?limit=6&page=" + page + "&q=" + encodeURIComponent(term),
   );
+  const [cached, setCached] = useState(null);
+
+  useEffect(() => {
+    if (result.data) setCached(result.data);
+  }, [result.data]);
+
+  const listData = result.data ?? cached;
+  const totalPages = listData ? Math.max(1, Math.ceil(listData.total / 6)) : 1;
+
   return (
-    <section className="week-picker">
-      <h3>Chọn món cho bữa</h3>
+    <section className="week-picker" aria-busy={result.loading}>
+      <div className="week-picker-head">
+        <h3>Chọn món cho bữa</h3>
+        <button
+          type="button"
+          className="week-picker-close"
+          onClick={close}
+        >
+          Đóng
+        </button>
+      </div>
       <label>
         Tìm tên món{" "}
         <input
@@ -54,31 +74,47 @@ function PickRecipe({ add, close }) {
           }}
         />
       </label>
-      {result.loading && <p>Đang tìm món…</p>}
-      {result.error && <button onClick={result.retry}>Thử lại</button>}
-      {result.data && (
+      {!listData && result.loading && <p className="muted-copy">Đang tìm món…</p>}
+      {result.error && (
+        <ErrorBanner onRetry={result.retry}>{result.error.message}</ErrorBanner>
+      )}
+      {listData && (
         <>
-          <ul>
-            {result.data.items.map((r) => (
+          <ul className={result.loading ? "is-updating" : undefined}>
+            {listData.items.map((r) => (
               <li key={r.id}>
-                <button onClick={() => add(r.id)}>{r.title}</button>
+                <button type="button" onClick={() => add(r.id)}>
+                  {r.title}
+                </button>
               </li>
             ))}
           </ul>
-          {!result.data.total && <p>Chưa có món phù hợp.</p>}
-          <button disabled={page === 1} onClick={() => setPage(page - 1)}>
-            Trước
-          </button>{" "}
-          Trang {page}{" "}
-          <button
-            disabled={page * 6 >= result.data.total}
-            onClick={() => setPage(page + 1)}
-          >
-            Sau
-          </button>
+          {!listData.total && <p className="muted-copy">Chưa có món phù hợp.</p>}
+          <div className="week-picker-pager">
+            <button
+              type="button"
+              className="week-picker-nav"
+              aria-label="Trang trước"
+              disabled={page <= 1 || result.loading}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+            >
+              <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+            </button>
+            <span className="week-picker-page">
+              {page} / {totalPages}
+            </span>
+            <button
+              type="button"
+              className="week-picker-nav"
+              aria-label="Trang sau"
+              disabled={page * 6 >= listData.total || result.loading}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
+            </button>
+          </div>
         </>
       )}
-      <button onClick={close}>Đóng</button>
     </section>
   );
 }

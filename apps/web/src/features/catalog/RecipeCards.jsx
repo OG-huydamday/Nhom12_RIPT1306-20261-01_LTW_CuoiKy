@@ -66,8 +66,9 @@ export function RecipeCards({ items }) {
   const remaining = Math.max(0, sorted.length - visibleRecipes.length);
 
   return (
-    <section className="wrap section" id="cong-thuc" aria-labelledby="recipe-heading">
-      <div className="recipe-section-head">
+    <section className="home-recipes-band" id="cong-thuc" aria-labelledby="recipe-heading">
+      <div className="wrap">
+        <div className="recipe-section-head">
         <div>
           <div className="kicker">Đề xuất nổi bật</div>
           <h2 id="recipe-heading">Công thức gợi ý hôm nay</h2>
@@ -217,6 +218,7 @@ export function RecipeCards({ items }) {
       ) : (
         <EmptyState description="Chưa có món nào phù hợp bộ lọc mùa đang chọn." />
       )}
+      </div>
     </section>
   );
 }
