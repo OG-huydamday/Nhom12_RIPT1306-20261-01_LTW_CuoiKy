@@ -1,5 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
+import { Lock } from "lucide-react";
 import { useAuth } from "../../p3/auth";
+import { EmptyState, LoadingState } from "../../shared/UiState";
 
 export function MemberGate({ title, children }) {
   const { session, loading } = useAuth();
@@ -7,18 +9,23 @@ export function MemberGate({ title, children }) {
   if (loading) {
     return (
       <section className="wrap section">
-        <p role="status">Đang kiểm tra đăng nhập…</p>
+        <LoadingState text="Đang kiểm tra đăng nhập…" />
       </section>
     );
   }
   if (!session) {
     return (
       <section className="wrap section">
-        <h1 className="mr-title">{title}</h1>
-        <p>
-          Bạn cần <Link className="mr-link" to="/dang-nhap" state={{ returnTo: location.pathname }}>đăng nhập</Link> để
-          viết và quản lý công thức của mình.
-        </p>
+        <EmptyState
+          icon={Lock}
+          title={title}
+          description="Bạn cần đăng nhập để viết và quản lý công thức của mình."
+          action={
+            <Link className="btn-primary" to="/dang-nhap" state={{ returnTo: location.pathname }}>
+              Đăng nhập ngay
+            </Link>
+          }
+        />
       </section>
     );
   }

@@ -1,12 +1,14 @@
 import React from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { ClipboardCheck, Lock, ShieldAlert, Star, Tags } from "lucide-react";
 import { useAuth } from "../../p3/auth";
+import { EmptyState, ErrorBanner, LoadingState } from "../../shared/UiState";
 import "./admin.css";
 
 const ADMIN_LINKS = [
-  { to: "/quan-tri/cong-thuc", label: "Duyệt công thức" },
-  { to: "/quan-tri/danh-gia", label: "Đánh giá & Xếp hạng" },
-  { to: "/quan-tri/loai-mon", label: "Loại món" },
+  { to: "/quan-tri/cong-thuc", label: "Duyệt công thức", icon: ClipboardCheck },
+  { to: "/quan-tri/danh-gia", label: "Đánh giá & Xếp hạng", icon: Star },
+  { to: "/quan-tri/loai-mon", label: "Loại món", icon: Tags },
 ];
 
 export function getCsrfToken() {
@@ -49,7 +51,7 @@ export function AdminShell({ title, className = "", children }) {
   if (loading) {
     return (
       <section className="wrap section">
-        <p role="status">Đang kiểm tra quyền truy cập…</p>
+        <LoadingState text="Đang kiểm tra quyền truy cập…" />
       </section>
     );
   }
@@ -57,14 +59,16 @@ export function AdminShell({ title, className = "", children }) {
   if (!session) {
     return (
       <section className="wrap section">
-        <h1>{title}</h1>
-        <p>
-          Bạn cần{" "}
-          <Link to="/dang-nhap" state={{ returnTo: location.pathname }}>
-            đăng nhập
-          </Link>{" "}
-          bằng tài khoản quản trị viên.
-        </p>
+        <EmptyState
+          icon={Lock}
+          title={title}
+          description="Bạn cần đăng nhập bằng tài khoản quản trị viên để tiếp tục."
+          action={
+            <Link className="btn" to="/dang-nhap" state={{ returnTo: location.pathname }}>
+              Đăng nhập quản trị
+            </Link>
+          }
+        />
       </section>
     );
   }
@@ -72,13 +76,19 @@ export function AdminShell({ title, className = "", children }) {
   if (!isAdmin) {
     return (
       <section className="wrap section">
-        <h1>Không có quyền truy cập</h1>
-        <p role="alert" className="error">
-          Chỉ quản trị viên mới được phép truy cập khu vực quản trị.
-        </p>
-        <Link className="btn" to="/">
-          ← Về trang chủ
-        </Link>
+        <EmptyState
+          icon={ShieldAlert}
+          title="Không có quyền truy cập"
+          description="Chỉ quản trị viên mới được phép truy cập khu vực quản trị."
+          action={
+            <>
+              <ErrorBanner>Tài khoản hiện tại không có quyền quản trị.</ErrorBanner>
+              <Link className="btn" to="/">
+                ← Về trang chủ
+              </Link>
+            </>
+          }
+        />
       </section>
     );
   }
@@ -87,15 +97,19 @@ export function AdminShell({ title, className = "", children }) {
     <section className={`wrap section admin-page ${className}`.trim()}>
       <h1>{title}</h1>
       <nav className="admin-subnav" aria-label="Khu vực quản trị">
-        {ADMIN_LINKS.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            className={({ isActive }) => (isActive ? "active" : "")}
-          >
-            {item.label}
-          </NavLink>
-        ))}
+        {ADMIN_LINKS.map((item) => {
+          const NavIcon = item.icon;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) => (isActive ? "active" : "")}
+            >
+              <NavIcon size={18} strokeWidth={2} aria-hidden="true" />
+              <span>{item.label}</span>
+            </NavLink>
+          );
+        })}
       </nav>
       {children}
     </section>

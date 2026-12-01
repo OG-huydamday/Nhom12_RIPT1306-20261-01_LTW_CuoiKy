@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Star, ArrowRight, Heart, Sparkles, Sun, CloudRain, Calendar, ChevronDown, ChevronUp } from "lucide-react";
+import { Star, ArrowRight, Heart, Sparkles, Sun, CloudRain, Calendar, Clock, ChevronDown, ChevronUp } from "lucide-react";
 import { useFavorites } from "../planner/Discovery";
+import { EmptyState, ErrorBanner } from "../../shared/UiState";
 
 const FIXTURE_IDS = new Set([
   "recipe-demo",
@@ -18,19 +19,19 @@ const SEASONS = [
     key: "mùa nóng",
     label: "Mùa nóng",
     icon: Sun,
-    pattern: /canh chua|salad|sinh tố|xoài|cam|rau muống|bún thịt nướng|chè chuối|mùa nóng|giải nhiệt/i,
+    pattern: /canh chua|canh ngao|salad|sinh tố|xoài|cam|rau muống|bún thịt nướng|chè chuối|sữa đậu nành|bánh flan|mùa nóng|giải nhiệt/i,
   },
   {
     key: "mùa mưa",
     label: "Mùa mưa",
     icon: CloudRain,
-    pattern: /phở|gà kho|bí đỏ|đậu hũ|sốt cà|gừng|mùa mưa|nóng hổi/i,
+    pattern: /phở|gà kho|thịt kho|nấm đùi gà|bí đỏ|đậu hũ|sốt cà|gừng|mùa mưa|nóng hổi/i,
   },
   {
     key: "quanh năm",
     label: "Quanh năm",
     icon: Sparkles,
-    pattern: /trứng chiên|bún thịt nướng|đậu hũ|kem trứng|phở bò|quanh năm|cơm nhà/i,
+    pattern: /trứng chiên|cơm chiên|bún thịt nướng|thịt kho|đậu hũ|kem trứng|bánh flan|sữa đậu nành|phở bò|quanh năm|cơm nhà/i,
   },
 ];
 
@@ -46,7 +47,7 @@ export function RecipeCards({ items }) {
   const [selected, setSelected] = useState("all");
   const [season, setSeason] = useState("all");
   const [sortBy, setSortBy] = useState("rating");
-  const [limit, setLimit] = useState(8);
+  const [limit, setLimit] = useState(9);
 
   const activeTab = selected === "all" || groups.has(selected) ? selected : "all";
   const byCategory = activeTab === "all" ? items : groups.get(activeTab) || [];
@@ -80,7 +81,7 @@ export function RecipeCards({ items }) {
         <button
           type="button"
           aria-pressed={activeTab === "all"}
-          onClick={() => { setSelected("all"); setLimit(8); }}
+          onClick={() => { setSelected("all"); setLimit(9); }}
         >
           Tất cả ({items.length})
         </button>
@@ -89,7 +90,7 @@ export function RecipeCards({ items }) {
             key={name}
             type="button"
             aria-pressed={name === activeTab}
-            onClick={() => { setSelected(name); setLimit(8); }}
+            onClick={() => { setSelected(name); setLimit(9); }}
           >
             {name}
           </button>
@@ -107,7 +108,7 @@ export function RecipeCards({ items }) {
                 type="button"
                 className="home-season-pill"
                 aria-pressed={season === item.key}
-                onClick={() => { setSeason(item.key); setLimit(8); }}
+                onClick={() => { setSeason(item.key); setLimit(9); }}
               >
                 <SeasonIcon size={14} aria-hidden="true" />
                 <span>{item.label}</span>
@@ -125,7 +126,7 @@ export function RecipeCards({ items }) {
         </label>
       </div>
 
-      {fav.error && <p className="error" role="alert">{fav.error}</p>}
+      {fav.error && <ErrorBanner>{fav.error}</ErrorBanner>}
 
       {visibleRecipes.length > 0 ? (
         <>
@@ -150,7 +151,7 @@ export function RecipeCards({ items }) {
                       )}
                       {recipe.ratingCount > 0 && (
                         <span className="home-recipe-star-badge">
-                          <Star size={12} fill="currentColor" aria-hidden="true" /> {recipe.ratingAverage}
+                          <Star size={14} strokeWidth={2} fill="currentColor" aria-hidden="true" /> {recipe.ratingAverage}
                         </span>
                       )}
                     </Link>
@@ -168,7 +169,7 @@ export function RecipeCards({ items }) {
                         }
                         onClick={() => fav.toggle(recipe.id)}
                       >
-                        <Heart size={18} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
+                        <Heart size={20} strokeWidth={2} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
                       </button>
                     )}
                   </div>
@@ -177,41 +178,44 @@ export function RecipeCards({ items }) {
                       <Link to={target}>{recipe.title}</Link>
                     </h3>
                     <p className="home-recipe-sub">
-                      {totalMinutes} phút · {recipe.difficulty}
-                      {recipe.ratingCount > 0 ? ` · ${recipe.ratingCount} đánh giá` : ""}
-                      {busy ? " · Đang lưu…" : ""}
+                      <span className="meta">
+                        <Clock size={16} strokeWidth={2} aria-hidden="true" /> {totalMinutes} phút
+                      </span>
+                      <span>· {recipe.difficulty}</span>
+                      {recipe.ratingCount > 0 && <span>· {recipe.ratingCount} đánh giá</span>}
+                      {busy && <span>· Đang lưu…</span>}
                     </p>
                   </div>
                 </article>
               );
             })}
           </div>
-          {sorted.length > 8 && (
+          {sorted.length > 9 && (
             <div className="home-recipe-more">
               {remaining > 0 ? (
                 <button
                   type="button"
-                  className="home-more-btn"
-                  onClick={() => setLimit((n) => n + 8)}
+                  className="btn-secondary"
+                  onClick={() => setLimit((n) => n + 9)}
                 >
                   <span>Xem thêm {remaining} món khác</span>
-                  <ChevronDown size={16} aria-hidden="true" />
+                  <ChevronDown size={20} strokeWidth={2} aria-hidden="true" />
                 </button>
               ) : (
                 <button
                   type="button"
-                  className="home-more-btn"
-                  onClick={() => setLimit(8)}
+                  className="btn-secondary"
+                  onClick={() => setLimit(9)}
                 >
                   <span>Thu gọn danh sách</span>
-                  <ChevronUp size={16} aria-hidden="true" />
+                  <ChevronUp size={20} strokeWidth={2} aria-hidden="true" />
                 </button>
               )}
             </div>
           )}
         </>
       ) : (
-        <p className="home-recipe-none">Chưa có món nào phù hợp bộ lọc mùa đang chọn.</p>
+        <EmptyState description="Chưa có món nào phù hợp bộ lọc mùa đang chọn." />
       )}
     </section>
   );

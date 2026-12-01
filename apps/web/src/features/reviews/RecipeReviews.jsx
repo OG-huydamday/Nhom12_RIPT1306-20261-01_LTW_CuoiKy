@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Star } from "lucide-react";
 import { useAuth } from "../../p3/auth";
+import { EmptyState, ErrorBanner, LoadingState, StatusAlert } from "../../shared/UiState";
 import "./reviews.css";
 
 function getCsrfToken() {
@@ -137,9 +139,12 @@ export function RecipeReviews({ recipeId, initialAverage = 0, initialCount = 0 }
       <div className="reviews-summary">
         <h2 id="reviews-heading">Đánh giá &amp; Bình luận</h2>
         <span className="rating-pill" aria-live="polite">
-          {ratingCount > 0
-            ? `★ ${ratingAverage} / 5 (${ratingCount} đánh giá)`
-            : "Chưa có đánh giá"}
+          <Star size={16} strokeWidth={2} fill="currentColor" aria-hidden="true" />
+          <span>
+            {ratingCount > 0
+              ? `${ratingAverage} / 5 (${ratingCount} đánh giá)`
+              : "Chưa có đánh giá"}
+          </span>
         </span>
       </div>
 
@@ -174,18 +179,10 @@ export function RecipeReviews({ recipeId, initialAverage = 0, initialCount = 0 }
               />
             </div>
 
-            {submitError && (
-              <p role="alert" className="error">
-                {submitError}
-              </p>
-            )}
-            {submitSuccess && (
-              <p role="status" className="review-success">
-                {submitSuccess}
-              </p>
-            )}
+            <ErrorBanner>{submitError}</ErrorBanner>
+            <StatusAlert tone="success">{submitSuccess}</StatusAlert>
 
-            <button type="submit" className="submit-btn" disabled={submitting}>
+            <button type="submit" className="btn" disabled={submitting}>
               {submitting ? "Đang gửi…" : "Gửi đánh giá"}
             </button>
           </form>
@@ -202,21 +199,18 @@ export function RecipeReviews({ recipeId, initialAverage = 0, initialCount = 0 }
           </p>
         ))}
 
-      {loading && <p role="status">Đang tải bình luận…</p>}
+      {loading && <LoadingState text="Đang tải bình luận…" />}
       {loadError && (
-        <p role="alert" className="error">
-          {loadError}{" "}
-          <button
-            type="button"
-            onClick={() => setReloadTick((n) => n + 1)}
-          >
-            Thử lại
-          </button>
-        </p>
+        <ErrorBanner onRetry={() => setReloadTick((n) => n + 1)}>
+          {loadError}
+        </ErrorBanner>
       )}
 
       {!loading && !loadError && items.length === 0 && (
-        <p>Chưa có bình luận nào. Hãy là người đầu tiên đánh giá món này!</p>
+        <EmptyState
+          icon={Star}
+          description="Chưa có bình luận nào. Hãy là người đầu tiên đánh giá món này!"
+        />
       )}
 
       {!loading && !loadError && items.length > 0 && (

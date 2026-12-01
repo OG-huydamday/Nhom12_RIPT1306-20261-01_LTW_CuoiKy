@@ -1,67 +1,72 @@
 .cat-form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-  padding: 1.25rem;
-  border: 1px solid var(--line, #dfe5df);
-  border-radius: 12px;
-  background: var(--surface, #ffffff);
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
+
 .cat-form h2 {
   grid-column: 1 / -1;
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 20px;
 }
+
 .cat-field {
   display: grid;
   align-content: start;
-  gap: 0.35rem;
-  font-weight: 600;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 15px;
 }
+
 .cat-field input[type="text"] {
-  min-height: 42px;
-  padding: 0 0.85rem;
-  border-radius: 8px;
-  border: 1px solid var(--line, #dfe5df);
-  background: var(--surface, #ffffff);
-  color: var(--ink, #1c241f);
-  font: inherit;
+  width: 100%;
 }
+
 .cat-field input[type="color"] {
   width: 72px;
-  min-height: 42px;
+  min-height: 46px;
   padding: 3px;
-  border-radius: 8px;
-  border: 1px solid var(--line, #dfe5df);
-  background: var(--surface, #ffffff);
+  border-radius: var(--radius-input);
+  border: 1.5px solid var(--input-border);
+  background: var(--surface);
   cursor: pointer;
 }
+
 .cat-form-error {
   grid-column: 1 / -1;
   margin: 0;
 }
+
 .cat-form-actions {
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem;
+  gap: 10px;
 }
+
 .cat-name {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
   font-weight: 600;
 }
+
 .cat-swatch {
   display: inline-block;
-  width: 1rem;
-  height: 1rem;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  border: 1px solid var(--line, #dfe5df);
+  border: 1px solid var(--line);
 }
+
 .cat-row-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 8px;
 }

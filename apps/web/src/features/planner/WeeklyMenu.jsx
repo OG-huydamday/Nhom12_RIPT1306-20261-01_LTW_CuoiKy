@@ -8,12 +8,13 @@ import {
   Plus,
   RefreshCw,
   Save,
-  ShoppingCart,
+  ShoppingBasket,
   Sun,
   Sunrise,
   Trash2,
 } from "lucide-react";
 import { useAuth } from "../../p3/auth";
+import { EmptyState, ErrorBanner, LoadingState, StatusAlert } from "../../shared/UiState";
 import { request, useResource, useDebounce } from "./useRecipes";
 import { actions, createMenuStore, monday, shopping } from "./weekStore";
 import "./weekly.css";
@@ -88,7 +89,7 @@ function Checklist({ rows, skipped }) {
     <section className="week-shopping">
       <div className="week-shopping-head">
         <h2>
-          <ShoppingCart size={22} aria-hidden="true" />
+          <ShoppingBasket size={24} strokeWidth={2} aria-hidden="true" />
           Danh sách đi chợ
         </h2>
         {rows.length > 0 && (
@@ -292,12 +293,12 @@ function Editor() {
           </button>
         </p>
       )}
-      {menu.error && <p role="alert">{menu.error}</p>}
-      {notice && <p role="status">{notice}</p>}
+      {menu.error && <ErrorBanner>{menu.error}</ErrorBanner>}
+      {notice && <StatusAlert tone="success">{notice}</StatusAlert>}
       {menu.status === "loading" ? (
-        <p>Đang đọc tuần…</p>
+        <LoadingState text="Đang đọc thực đơn tuần…" />
       ) : menu.status === "loadError" ? (
-        <button onClick={reload}>Thử lại</button>
+        <ErrorBanner onRetry={reload}>Chưa tải được thực đơn tuần.</ErrorBanner>
       ) : (
         <>
           <fieldset disabled={busy} className="week-grid">
@@ -429,24 +430,30 @@ function MemberPlanner() {
 export function WeeklyMenuPage() {
   const { session, loading } = useAuth(),
     location = useLocation();
-  if (loading) return <p className="wrap section">Đang đọc tài khoản…</p>;
+  if (loading) {
+    return (
+      <section className="wrap section">
+        <LoadingState text="Đang đọc tài khoản…" />
+      </section>
+    );
+  }
   if (!session)
     return (
       <section className="wrap section week-page">
-        <div className="week-empty-card">
-          <h1>Thực đơn tuần</h1>
-          <p>
-            Xếp món cho 7 ngày (Sáng, Trưa, Tối), tự nhân khẩu phần và tổng hợp
-            danh sách nguyên liệu đi chợ gọn trong một màn hình.
-          </p>
-          <Link
-            className="btn"
-            to="/dang-nhap"
-            state={{ returnTo: location.pathname + location.search }}
-          >
-            Đăng nhập để lập thực đơn
-          </Link>
-        </div>
+        <EmptyState
+          icon={CalendarDays}
+          title="Thực đơn tuần"
+          description="Xếp món cho 7 ngày (Sáng, Trưa, Tối), tự nhân khẩu phần và tổng hợp danh sách nguyên liệu đi chợ gọn trong một màn hình."
+          action={
+            <Link
+              className="btn"
+              to="/dang-nhap"
+              state={{ returnTo: location.pathname + location.search }}
+            >
+              Đăng nhập để lập thực đơn
+            </Link>
+          }
+        />
       </section>
     );
   return <MemberPlanner key={session.user.id} />;

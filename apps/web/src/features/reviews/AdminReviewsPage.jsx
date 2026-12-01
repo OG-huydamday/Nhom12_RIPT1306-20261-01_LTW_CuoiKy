@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../p3/auth";
+import { EmptyState, ErrorBanner, LoadingState } from "../../shared/UiState";
 import { AdminShell, adminFetch } from "../admin/AdminShell";
 import "./reviews.css";
 
@@ -130,18 +131,15 @@ export function AdminReviewsPage() {
             </select>
           </div>
 
-          {reviewsLoading && <p role="status">Đang tải danh sách bình luận…</p>}
+          {reviewsLoading && <LoadingState text="Đang tải danh sách bình luận…" />}
           {reviewsError && (
-            <p role="alert" className="error">
-              {reviewsError}{" "}
-              <button type="button" onClick={() => setReloadTick((n) => n + 1)}>
-                Thử lại
-              </button>
-            </p>
+            <ErrorBanner onRetry={() => setReloadTick((n) => n + 1)}>
+              {reviewsError}
+            </ErrorBanner>
           )}
 
           {!reviewsLoading && reviews.length === 0 && (
-            <p>Không có bình luận nào phù hợp bộ lọc.</p>
+            <EmptyState description="Không có bình luận nào phù hợp bộ lọc." />
           )}
 
           {!reviewsLoading && reviews.length > 0 && (
@@ -178,7 +176,7 @@ export function AdminReviewsPage() {
                         <p className="review-comment">{item.comment}</p>
                       </td>
                       <td>
-                        <span className={`status-badge ${item.commentStatus}`}>
+                        <span className={`ui-status ${item.commentStatus}`}>
                           {item.commentStatus === "visible" ? "Đang hiện" : "Đã ẩn"}
                         </span>
                       </td>
@@ -207,18 +205,15 @@ export function AdminReviewsPage() {
 
       {tab === "top" && (
         <div>
-          {topLoading && <p role="status">Đang tải bảng xếp hạng…</p>}
+          {topLoading && <LoadingState text="Đang tải bảng xếp hạng…" />}
           {topError && (
-            <p role="alert" className="error">
-              {topError}{" "}
-              <button type="button" onClick={() => setReloadTick((n) => n + 1)}>
-                Thử lại
-              </button>
-            </p>
+            <ErrorBanner onRetry={() => setReloadTick((n) => n + 1)}>
+              {topError}
+            </ErrorBanner>
           )}
 
           {!topLoading && topRecipes.length === 0 && (
-            <p>Chưa có công thức công khai nào nhận được đánh giá.</p>
+            <EmptyState description="Chưa có công thức công khai nào nhận được đánh giá." />
           )}
 
           {!topLoading && topRecipes.length > 0 && (

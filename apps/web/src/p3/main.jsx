@@ -1,10 +1,13 @@
-/* global URLSearchParams, window */
+/* global URLSearchParams, window, document */
 import React, { useState, useEffect, useRef } from "react";
 import {
+  House,
   UtensilsCrossed,
   Search,
   Heart,
   CalendarDays,
+  NotebookPen,
+  Refrigerator,
   Soup,
   Leaf,
   Zap,
@@ -16,6 +19,12 @@ import {
   ShoppingBag,
   ShoppingBasket,
   Plus,
+  Menu,
+  ArrowRight,
+  Pause,
+  Play,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 
 import {
@@ -38,37 +47,10 @@ import { RecipeCreatePage, RecipeEditPage } from "../features/catalog/RecipeEdit
 import { AdminModerationPage } from "../features/admin/AdminModerationPage";
 import { AdminCategoriesPage } from "../features/admin/AdminCategoriesPage";
 import { AdminReviewsPage } from "../features/reviews/AdminReviewsPage";
-import { useCarousel } from "../shared/useCarousel";
+import { ErrorBanner } from "../shared/UiState";
 import fixture from "../../../../docs/fixtures/kickoff.json";
 import "./style.css";
 
-const paths = {
-  pot: "M3 10h18M5 11v5a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4v-5M7 7c2-1-1-2 1-4m4 4c2-1-1-2 1-4m4 4c2-1-1-2 1-4",
-  leaf: "M20 3C8 3 3 8 5 15s15 6 15-12ZM4 21 15 10",
-  book: "M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14",
-  calendar: "M4 6h16v14H4zM4 10h16M8 3v5m8-5v5M8 14h2m4 0h2",
-  clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2",
-  bookmark: "M6 3h12v18l-6-4-6 4z",
-  arrow: "M4 12h15m-6-6 6 6-6 6",
-  menu: "M3 6h18M3 12h18M3 18h18",
-};
-function Icon({ name, size = 20 }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.65"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={paths[name]} />
-    </svg>
-  );
-}
 function Brand() {
   return (
     <Link className="brand" to="/">
@@ -117,14 +99,14 @@ function Shell() {
             aria-expanded={open}
             onClick={() => setOpen(!open)}
           >
-            <Icon name="menu" />
+            <Menu size={22} strokeWidth={2} aria-hidden="true" />
           </button>
           <nav className={open ? "open" : ""}>
-            <NavLink end to="/">Trang chủ</NavLink>
-            <NavLink to="/kham-pha">Khám phá</NavLink>
-            <NavLink to="/thuc-don">Thực đơn tuần</NavLink>
-            <NavLink to="/yeu-thich">Yêu thích</NavLink>
-            <NavLink to="/cong-thuc-cua-toi">Công thức của tôi</NavLink>
+            <NavLink end to="/"><House size={20} strokeWidth={2} aria-hidden="true" /> Trang chủ</NavLink>
+            <NavLink to="/kham-pha"><Search size={20} strokeWidth={2} aria-hidden="true" /> Khám phá</NavLink>
+            <NavLink to="/thuc-don"><CalendarDays size={20} strokeWidth={2} aria-hidden="true" /> Thực đơn tuần</NavLink>
+            <NavLink to="/yeu-thich"><Heart size={20} strokeWidth={2} aria-hidden="true" /> Yêu thích</NavLink>
+            <NavLink to="/cong-thuc-cua-toi"><NotebookPen size={20} strokeWidth={2} aria-hidden="true" /> Công thức của tôi</NavLink>
           </nav>
           {session ? (
             <div className="account-actions">
@@ -133,11 +115,11 @@ function Shell() {
                 <Link className="smallbtn" to="/quan-tri/cong-thuc">Quản trị</Link>
               )}
               <button className="smallbtn" disabled={loggingOut} onClick={endSession}>Đăng xuất</button>
-              {logoutError && <span role="alert" className="error">{logoutError}</span>}
+              <ErrorBanner>{logoutError}</ErrorBanner>
             </div>
           ) : !loading && (
-            <Link className="smallbtn" to="/dang-nhap">
-              Đăng nhập <Icon name="arrow" size={15} />
+            <Link className="btn" to="/dang-nhap">
+              Đăng nhập <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />
             </Link>
           )}
         </div>
@@ -181,51 +163,144 @@ function Shell() {
   );
 }
 
-const benefits = [
-  { title: "Tạo sổ tay nấu ăn riêng của bạn", body: "Gom những công thức hợp khẩu vị vào một chỗ để lần sau mở ra là nấu.", image: "/images/loi-ich-so-tay.jpg" },
-  { title: "Tận dụng nguyên liệu sẵn có", body: "Bắt đầu từ vài quả trứng và cà chua trong bếp để tìm món cho bữa tối.", image: "/images/loi-ich-nguyen-lieu.jpg" },
-  { title: "Tự tin vào bếp", body: "Xem trước nguyên liệu, rồi theo từng bước khi thử một món mới.", image: "/images/loi-ich-vao-bep.jpg" },
-  { title: "Nhẹ đầu chuyện đi chợ", body: "Xếp món cho cả tuần và gom nguyên liệu cần mua vào một danh sách.", image: "/images/loi-ich-di-cho.jpg" },
+const HERO_DISH_SETS = [
+  {
+    label: "Bữa cơm gia đình đậm đà",
+    main: { name: "Phở bò truyền thống", short: "Phở bò", time: "45 phút", image: "/images/pho-bo.jpg" },
+    top: { name: "Bún thịt nướng", short: "Bún thịt nướng", time: "35 phút", image: "/images/bun-thit-nuong.jpg" },
+    bottom: { name: "Thịt kho trứng tàu", short: "Thịt kho trứng", time: "50 phút", image: "/images/thit-kho-trung.jpg" },
+  },
+  {
+    label: "Món ngon nấu nhanh mỗi ngày",
+    main: { name: "Gà kho gừng", short: "Gà kho gừng", time: "30 phút", image: "/images/ga-kho-gung.jpg" },
+    top: { name: "Canh ngao nấu chua", short: "Canh ngao chua", time: "25 phút", image: "/images/canh-ngao-chua.jpg" },
+    bottom: { name: "Cơm chiên dương châu", short: "Cơm chiên", time: "20 phút", image: "/images/com-chien-duong-chau.jpg" },
+  },
+  {
+    label: "Thanh đạm & tráng miệng",
+    main: { name: "Canh chua cá lóc", short: "Canh chua cá", time: "35 phút", image: "/images/canh-chua-ca.jpg" },
+    top: { name: "Nấm đùi gà kho tiêu", short: "Nấm kho tiêu", time: "25 phút", image: "/images/nam-kho-tieu.jpg" },
+    bottom: { name: "Bánh flan caramel", short: "Bánh flan", time: "45 phút", image: "/images/banh-flan.jpg" },
+  },
 ];
 
-function BenefitCarousel() {
-  const { index, setIndex, playing, setPlaying } = useCarousel(benefits.length);
+function HeroDishShowcase() {
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(true);
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) {
+        setIndex((current) => (current + 1) % HERO_DISH_SETS.length);
+      }
+    }, 4200);
+    return () => window.clearInterval(timer);
+  }, [playing]);
+
+  const currentSet = HERO_DISH_SETS[index];
+
   return (
-    <section id="loi-ich" className="cover" aria-label="Lợi ích của sổ tay">
-      {benefits.map((benefit, i) => (
-        <figure className="dish-slide" key={benefit.title} aria-hidden={i !== index}>
-          <img src={benefit.image} alt="" />
-          <figcaption>
-            <strong>{benefit.title}</strong>
-            <span>{benefit.body}</span>
-          </figcaption>
-        </figure>
-      ))}
-      <div className="dish-controls">
-        <button type="button" aria-label={playing ? "Tạm dừng chuyển ảnh" : "Tiếp tục chuyển ảnh"}
-          onClick={() => setPlaying(!playing)}>{playing ? "Ⅱ" : "▶"}</button>
-        {benefits.map((benefit, i) => (
-          <button key={benefit.title} type="button" aria-label={`Xem: ${benefit.title}`} aria-pressed={i === index}
-            onClick={() => { setIndex(i); setPlaying(false); }}><i /></button>
-        ))}
+    <section
+      id="loi-ich"
+      className={`hero-collage${playing ? " is-playing" : ""}`}
+      aria-label="Món ăn gợi ý chuyển động"
+    >
+      <div className="hero-collage-stage">
+        {HERO_DISH_SETS.map((set, i) => {
+          const active = i === index;
+          return (
+            <div
+              key={set.label}
+              className="hero-collage-group"
+              aria-hidden={!active}
+            >
+              <Link
+                to={`/kham-pha?q=${encodeURIComponent(set.main.name)}`}
+                className="hero-plate hero-plate-main"
+                tabIndex={active ? 0 : -1}
+              >
+                <img src={set.main.image} alt={set.main.name} />
+                <span className="hero-plate-tag">{set.main.short}</span>
+              </Link>
+              <Link
+                to={`/kham-pha?q=${encodeURIComponent(set.top.name)}`}
+                className="hero-plate hero-plate-top"
+                tabIndex={active ? 0 : -1}
+              >
+                <img src={set.top.image} alt={set.top.name} />
+                <span className="hero-plate-tag">{set.top.short}</span>
+              </Link>
+              <Link
+                to={`/kham-pha?q=${encodeURIComponent(set.bottom.name)}`}
+                className="hero-plate hero-plate-bottom"
+                tabIndex={active ? 0 : -1}
+              >
+                <img src={set.bottom.image} alt={set.bottom.name} />
+                <span className="hero-plate-tag">{set.bottom.short}</span>
+              </Link>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="hero-collage-bar">
+        <span className="hero-collage-caption">{currentSet.label}</span>
+        <div className="hero-collage-controls">
+          <button
+            type="button"
+            className="hero-collage-toggle"
+            aria-label={playing ? "Tạm dừng chuyển món" : "Tiếp tục chuyển món"}
+            onClick={() => setPlaying((p) => !p)}
+          >
+            {playing ? (
+              <Pause size={18} strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <Play size={18} strokeWidth={2} aria-hidden="true" />
+            )}
+          </button>
+          {HERO_DISH_SETS.map((set, i) => (
+            <button
+              key={set.label}
+              type="button"
+              className="hero-collage-dot"
+              aria-label={`Xem bộ món: ${set.label}`}
+              aria-pressed={i === index}
+              onClick={() => {
+                setIndex(i);
+                setPlaying(false);
+              }}
+            >
+              <i />
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   );
 }
 
 const HERO_TAGS = ["Phở bò", "Bún thịt nướng", "Canh chua", "Trứng chiên", "Sinh tố"];
-const FRIDGE_ITEMS = ["Thịt gà", "Trứng gà", "Đậu hũ", "Cà chua", "Bí đỏ", "Rau muống"];
+const FRIDGE_BANNER_ITEMS = [
+  "Thịt gà",
+  "Thịt ba chỉ",
+  "Trứng gà",
+  "Cà chua",
+  "Đậu hũ",
+  "Bí đỏ",
+  "Rau muống",
+  "Nấm đùi gà",
+];
 
-function Hero({ dishes = [] }) {
+function Hero() {
   const [name, setName] = useState("");
   const navigate = useNavigate();
-  const picks = dishes.filter((item) => item?.image).slice(0, 2);
 
   return (
-    <section className="hero">
+    <section className="hero on-tomato">
       <div className="hero-copy">
         <div className="hero-eyebrow">
-          <UtensilsCrossed size={14} aria-hidden="true" />
+          <UtensilsCrossed size={16} strokeWidth={2} aria-hidden="true" />
           <span>Sổ tay nấu ăn gia đình</span>
         </div>
         <h1>
@@ -244,16 +319,17 @@ function Hero({ dishes = [] }) {
           }}
         >
           <label className="sr-only" htmlFor="home-recipe-name">Tìm món theo tên</label>
-          <Search size={18} className="home-search-icon" aria-hidden="true" />
+          <Search size={20} strokeWidth={2} className="home-search-icon" aria-hidden="true" />
           <input
             id="home-recipe-name"
+            className="raw-input"
             placeholder="Tìm tên món: phở bò, gà kho gừng, canh chua..."
             maxLength={120}
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
           <button className="btn" type="submit">
-            Tìm món <Icon name="arrow" size={16} />
+            Tìm món <ArrowRight size={20} strokeWidth={2} aria-hidden="true" />
           </button>
         </form>
         <div className="hero-quick-tags" aria-label="Gợi ý tìm nhanh">
@@ -264,36 +340,10 @@ function Hero({ dishes = [] }) {
             </Link>
           ))}
         </div>
-        <div className="hero-fridge-row" aria-label="Tìm nhanh theo nguyên liệu tủ lạnh">
-          <span>Có sẵn trong tủ lạnh:</span>
-          {FRIDGE_ITEMS.map((item) => (
-            <Link key={item} to={`/kham-pha?ingredients=${encodeURIComponent(item.toLowerCase())}`}>
-              + {item}
-            </Link>
-          ))}
-        </div>
       </div>
 
       <div className="hero-visual">
-        <BenefitCarousel />
-        {picks.length > 0 && (
-          <div className="hero-dish-strip" aria-label="Món gợi ý nổi bật">
-            {picks.map((dish) => {
-              const minutes = dish.totalMinutes ?? ((dish.prepMinutes ?? 0) + (dish.cookMinutes ?? 0));
-              const isReal = dish.id && !["recipe-demo", "pho-bo", "salad", "bun-thit-nuong", "sinh-to-xoai-cam", "creme-brulee"].includes(dish.id);
-              const linkTo = isReal ? `/cong-thuc/${dish.id}` : `/kham-pha?q=${encodeURIComponent(dish.title)}`;
-              return (
-                <Link key={dish.id} className="hero-mini-card" to={linkTo}>
-                  <img src={dish.image} alt={dish.title} />
-                  <div className="hero-mini-info">
-                    <strong>{dish.title}</strong>
-                    <small>{dish.category?.name} · {minutes} phút</small>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        )}
+        <HeroDishShowcase />
       </div>
     </section>
   );
@@ -360,7 +410,7 @@ function Features() {
               aria-pressed={idx === i}
               onClick={() => select(i)}
             >
-              <TabIcon size={16} aria-hidden="true" />
+              <TabIcon size={20} aria-hidden="true" />
               {item.name}
             </button>
           );
@@ -402,13 +452,173 @@ const faqs = [
   ],
 ];
 const CATEGORY_META = {
-  "Món chính": { icon: UtensilsCrossed, note: "Đậm vị cơm nhà" },
-  "Canh - Súp": { icon: Soup, note: "Thanh mát tròn bữa" },
-  "Món chay": { icon: Leaf, note: "Nhẹ nhàng dinh dưỡng" },
-  "Món nhanh": { icon: Zap, note: "Gọn trong 15 phút" },
-  "Tráng miệng": { icon: CakeSlice, note: "Ngọt dịu cuối bữa" },
-  "Đồ uống": { icon: CupSoda, note: "Giải nhiệt mát lành" },
+  "Canh - Súp": {
+    icon: Soup,
+    note: "Thanh mát tròn bữa",
+    tone: "teal",
+    fallbackImages: ["/images/canh-chua-ca.jpg", "/images/canh-ngao-chua.jpg", "/images/canh-bi-do-thit-bam.jpg"],
+  },
+  "Món chay": {
+    icon: Leaf,
+    note: "Nhẹ nhàng dinh dưỡng",
+    tone: "leaf",
+    fallbackImages: ["/images/dau-hu-sot-ca-chua.jpg", "/images/nam-kho-tieu.jpg"],
+  },
+  "Món chính": {
+    icon: UtensilsCrossed,
+    note: "Đậm vị cơm nhà",
+    tone: "tomato",
+    fallbackImages: ["/images/pho-bo.jpg", "/images/thit-kho-trung.jpg", "/images/ga-kho-gung.jpg"],
+  },
+  "Món nhanh": {
+    icon: Zap,
+    note: "Gọn trong 15 phút",
+    tone: "mango",
+    fallbackImages: ["/images/rau-muong-xao-toi.jpg", "/images/com-chien-duong-chau.jpg"],
+  },
+  "Tráng miệng": {
+    icon: CakeSlice,
+    note: "Ngọt dịu cuối bữa",
+    tone: "berry",
+    fallbackImages: ["/images/banh-flan.jpg", "/images/che-chuoi-nuoc-cot-dua.jpg", "/images/creme-brulee.jpg"],
+  },
+  "Đồ uống": {
+    icon: CupSoda,
+    note: "Giải nhiệt mát lành",
+    tone: "teal",
+    fallbackImages: ["/images/sinh-to-xoai-cam.jpg", "/images/sua-dau-nanh.jpg"],
+  },
 };
+
+function CategoryTileCard({ cat, meta, count, images, catIndex }) {
+  const CatIcon = meta.icon;
+  const slideImages = images.length > 0 ? images : meta.fallbackImages || [];
+  const [photoIdx, setPhotoIdx] = useState(0);
+
+  useEffect(() => {
+    if (slideImages.length < 2) return undefined;
+    const intervalMs = 3600 + catIndex * 450;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) {
+        setPhotoIdx((prev) => (prev + 1) % slideImages.length);
+      }
+    }, intervalMs);
+    return () => window.clearInterval(timer);
+  }, [slideImages.length, catIndex]);
+
+  const activeIdx = slideImages.length > 0 ? photoIdx % slideImages.length : 0;
+
+  return (
+    <Link
+      className="cat-tile"
+      data-tone={meta.tone}
+      to={`/kham-pha?category=${encodeURIComponent(cat.id)}`}
+    >
+      {slideImages.length > 0 && (
+        <div className="cat-tile-bg" aria-hidden="true">
+          {slideImages.map((src, idx) => (
+            <img
+              key={src}
+              src={src}
+              alt=""
+              loading="lazy"
+              className={idx === activeIdx ? "is-active" : undefined}
+            />
+          ))}
+        </div>
+      )}
+      <div className="cat-tile-scrim" aria-hidden="true" />
+      <div className="cat-tile-content">
+        <div className="cat-tile-top">
+          <span className="cat-tile-badge" aria-hidden="true">
+            <CatIcon size={24} strokeWidth={2} />
+          </span>
+          {count > 0 && <span className="cat-tile-count">{count} món</span>}
+        </div>
+        <div className="cat-tile-text">
+          <strong>{cat.name}</strong>
+          <small>{meta.note}</small>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+function FridgeBanner() {
+  const [selected, setSelected] = useState([]);
+  const navigate = useNavigate();
+
+  function toggleItem(item) {
+    setSelected((prev) =>
+      prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item],
+    );
+  }
+
+  function handleSearch() {
+    if (!selected.length) {
+      navigate("/kham-pha");
+      return;
+    }
+    const query = selected.map((item) => item.toLowerCase()).join(",");
+    navigate(`/kham-pha?ingredients=${encodeURIComponent(query)}`);
+  }
+
+  return (
+    <section className="wrap fridge-banner-wrap" aria-labelledby="fridge-banner-title">
+      <div className="fridge-banner on-tomato">
+        <div className="fridge-banner-main">
+          <div className="fridge-banner-head">
+            <div>
+              <h2 id="fridge-banner-title">
+                <Refrigerator size={26} strokeWidth={2} aria-hidden="true" />
+                Tủ lạnh còn gì?
+              </h2>
+              <p>Chọn nhiều nguyên liệu đang có, món khớp nhiều nhất sẽ đứng đầu.</p>
+            </div>
+            <div className="fridge-banner-actions">
+              {selected.length > 0 && (
+                <button
+                  type="button"
+                  className="fridge-clear-btn"
+                  onClick={() => setSelected([])}
+                >
+                  Xóa chọn
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn fridge-submit-btn"
+                onClick={handleSearch}
+              >
+                {selected.length > 0
+                  ? `Tìm theo ${selected.length} nguyên liệu`
+                  : "Tìm theo nguyên liệu"}{" "}
+                <ArrowRight size={20} strokeWidth={2} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <div className="fridge-chips" role="group" aria-label="Chọn nguyên liệu trong tủ lạnh">
+            {FRIDGE_BANNER_ITEMS.map((item) => {
+              const active = selected.includes(item);
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  className={`fridge-chip${active ? " is-selected" : ""}`}
+                  aria-pressed={active}
+                  onClick={() => toggleItem(item)}
+                >
+                  {active ? `✓ ${item}` : `+ ${item}`}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function Home() {
   const { session } = useAuth();
@@ -418,7 +628,7 @@ function Home() {
   useEffect(() => {
     const controller = new globalThis.AbortController();
     globalThis
-      .fetch("/api/recipes?limit=12", { signal: controller.signal })
+      .fetch("/api/recipes?limit=24", { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!controller.signal.aborted && data?.items?.length) {
@@ -443,10 +653,18 @@ function Home() {
     if (name) acc[name] = (acc[name] || 0) + 1;
     return acc;
   }, {});
+  const imagesByCat = showcase.reduce((acc, item) => {
+    const name = item.category?.name;
+    if (name && item.image) {
+      if (!acc[name]) acc[name] = [];
+      if (!acc[name].includes(item.image)) acc[name].push(item.image);
+    }
+    return acc;
+  }, {});
 
   return (
     <>
-      <Hero dishes={showcase} />
+      <Hero />
       {categories.length > 0 && (
         <section className="wrap section cat-showcase" aria-labelledby="cat-heading">
           <div className="recipe-section-head">
@@ -459,40 +677,41 @@ function Home() {
             </Link>
           </div>
           <div className="cat-grid">
-            {categories.map((cat) => {
-              const meta = CATEGORY_META[cat.name] || { icon: UtensilsCrossed, note: "Món ngon chọn lọc" };
-              const CatIcon = meta.icon;
-              const count = countsByCat[cat.name] || 0;
+            {categories.map((cat, idx) => {
+              const meta = CATEGORY_META[cat.name] || {
+                icon: UtensilsCrossed,
+                note: "Món ngon chọn lọc",
+                tone: "leaf",
+                fallbackImages: [],
+              };
               return (
-                <Link
+                <CategoryTileCard
                   key={cat.id}
-                  className="cat-tile"
-                  to={`/kham-pha?category=${encodeURIComponent(cat.id)}`}
-                >
-                  <CatIcon size={20} aria-hidden="true" />
-                  <div className="cat-tile-text">
-                    <strong>{cat.name}</strong>
-                    <small>{count > 0 ? `${count} món · ${meta.note}` : meta.note}</small>
-                  </div>
-                </Link>
+                  cat={cat}
+                  meta={meta}
+                  count={countsByCat[cat.name] || 0}
+                  images={imagesByCat[cat.name] || []}
+                  catIndex={idx}
+                />
               );
             })}
           </div>
         </section>
       )}
+      <FridgeBanner />
       <RecipeCards items={showcase} />
       <Features />
-      <section className="wrap cta">
+      <section className="wrap cta on-tomato">
         <div>
           <h2>Góc bếp của riêng bạn</h2>
           <p>Lưu món hợp vị và lên thực đơn cho những ngày tới.</p>
         </div>
         <Link
-          className="btn light"
+          className="btn"
           to={session ? "/cong-thuc/moi" : "/dang-nhap"}
         >
           {session ? "Viết công thức mới" : "Đăng nhập vào sổ tay"}{" "}
-          <Icon name="arrow" />
+          <ArrowRight size={20} strokeWidth={2} aria-hidden="true" />
         </Link>
       </section>
       <section className="wrap section faq" id="faq">
@@ -616,14 +835,17 @@ function Login({ signingUp = false }) {
             aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
             onClick={() => show(!visible)}
           >
-            {visible ? "Ẩn" : "Hiện"}
+            {visible ? (
+              <EyeOff size={18} strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <Eye size={18} strokeWidth={2} aria-hidden="true" />
+            )}
           </button>
         </div>
-        <p role="alert" className="error">
-          {error}
-        </p>
+        <ErrorBanner>{error}</ErrorBanner>
         <button disabled={busy || loading} className="btn">
-          {busy ? "Đang xử lý…" : signingUp ? "Đăng ký" : "Đăng nhập"} <Icon name="arrow" />
+          {busy ? "Đang xử lý…" : signingUp ? "Đăng ký" : "Đăng nhập"}{" "}
+          <ArrowRight size={20} strokeWidth={2} aria-hidden="true" />
         </button>
         <Link className="back" state={intent} to={signingUp ? "/dang-nhap" : "/dang-ky"}>
           {signingUp ? "Đã có tài khoản? Đăng nhập" : "Chưa có tài khoản? Đăng ký"}
@@ -664,7 +886,7 @@ export function App() {
                     <Link className="btn shine" to="/">
                       ← Về trang chủ
                     </Link>
-                    <Link className="btn light" to="/kham-pha">
+                    <Link className="btn-secondary" to="/kham-pha">
                       Khám phá món ngon
                     </Link>
                   </div>

@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
+  AlertCircle,
   ArrowDown,
   ArrowUp,
+  CheckCircle2,
+  Clock,
+  FileEdit,
   ImagePlus,
   ListOrdered,
   Plus,
@@ -11,6 +15,7 @@ import {
   Trash2,
   UtensilsCrossed,
 } from "lucide-react";
+import { ErrorBanner, LoadingState, StatusAlert } from "../../shared/UiState";
 import { MemberGate } from "./MemberGate";
 import {
   checkImageFile, createRecipe, getMyRecipe, isAbort, listCategories,
@@ -38,7 +43,12 @@ function Field({ id, label, required, hint, error, className = "", children }) {
         "aria-describedby": describedBy || undefined,
       })}
       {hint && <p className="re-hint" id={`${id}-hint`}>{hint}</p>}
-      {error && <p className="re-error" id={`${id}-error`}>{error}</p>}
+      {error && (
+        <p className="re-error" id={`${id}-error`}>
+          <AlertCircle size={16} strokeWidth={2} aria-hidden="true" />
+          <span>{error}</span>
+        </p>
+      )}
     </div>
   );
 }
@@ -96,7 +106,7 @@ function ImagePicker({ inputId, label, image, uploading, error, onPick, onClear 
       </div>
       <p className="re-hint" id={`${inputId}-hint`}>JPEG, PNG, WEBP hoặc GIF, tối đa 5MB.</p>
       {uploading && <p className="re-hint" role="status">Đang tải ảnh lên…</p>}
-      {error && <p className="re-error" role="alert">{error}</p>}
+      <ErrorBanner>{error}</ErrorBanner>
     </div>
   );
 }
@@ -331,32 +341,40 @@ function RecipeEditor({ recipe }) {
       <Link className="mr-link" to="/cong-thuc-cua-toi">← Công thức của tôi</Link>
       <div className="re-titlebar">
         <h1 className="mr-title">{recipeId ? "Sửa công thức" : "Viết món mới"}</h1>
-        {status && <span className={`mr-badge ${status}`}>{STATUS_LABELS[status]}</span>}
+        {status && (
+          <span className={`ui-status ${status}`}>
+            {status === "approved" && <CheckCircle2 size={15} strokeWidth={2} aria-hidden="true" />}
+            {status === "pending" && <Clock size={15} strokeWidth={2} aria-hidden="true" />}
+            {status === "rejected" && <AlertCircle size={15} strokeWidth={2} aria-hidden="true" />}
+            {status === "draft" && <FileEdit size={15} strokeWidth={2} aria-hidden="true" />}
+            <span>{STATUS_LABELS[status]}</span>
+          </span>
+        )}
       </div>
 
       {status === "rejected" && (
-        <p className="re-banner warn" role="note">
+        <StatusAlert tone="error">
           <strong>Món này bị từ chối:</strong> {meta.rejectReason || "Quản trị viên chưa ghi lý do."} Sửa xong, bấm
           “Gửi duyệt” để nộp lại.
-        </p>
+        </StatusAlert>
       )}
       {readOnly && (
-        <p className="re-banner info" role="note">
+        <StatusAlert tone="info">
           Món đang chờ quản trị viên duyệt nên chưa thể sửa. Bạn chỉ xem lại được nội dung đã gửi.
-        </p>
+        </StatusAlert>
       )}
       {meta?.published && !readOnly && (
-        <p className="re-banner info" role="note">
+        <StatusAlert tone="info">
           Món này đang công khai. Bản công khai giữ nguyên cho đến khi bản sửa của bạn được duyệt.
-        </p>
+        </StatusAlert>
       )}
       {meta?.visibility === "hidden" && (
-        <p className="re-banner warn" role="note">Quản trị viên đang ẩn món này khỏi trang công khai.</p>
+        <StatusAlert tone="warn">Quản trị viên đang ẩn món này khỏi trang công khai.</StatusAlert>
       )}
       {banner && (
-        <p className={`re-banner ${banner.type === "ok" ? "ok" : "bad"}`} role={banner.type === "ok" ? "status" : "alert"}>
+        <StatusAlert tone={banner.type === "ok" ? "success" : "error"}>
           {banner.text}
-        </p>
+        </StatusAlert>
       )}
 
       <form
@@ -562,10 +580,9 @@ function RecipeEditor({ recipe }) {
         </fieldset>
 
         {cats.error && (
-          <p className="re-error" role="alert">
-            Chưa tải được loại món: {cats.error}{" "}
-            <button type="button" className="mr-link re-linkbtn" onClick={() => setCatsTry((n) => n + 1)}>Thử lại</button>
-          </p>
+          <ErrorBanner onRetry={() => setCatsTry((n) => n + 1)}>
+            Chưa tải được loại món: {cats.error}
+          </ErrorBanner>
         )}
 
         <div className="re-bar">
@@ -616,7 +633,11 @@ function EditLoader({ id }) {
   }, [id, attempt]);
 
   if (state.status === "loading") {
-    return <section className="wrap section"><p role="status">Đang tải công thức…</p></section>;
+    return (
+      <section className="wrap section">
+        <LoadingState text="Đang tải công thức…" />
+      </section>
+    );
   }
   if (state.status === "error") {
     const text = state.code === 404 ? "Không tìm thấy công thức này. Có thể món đã bị xóa."
@@ -626,11 +647,11 @@ function EditLoader({ id }) {
     return (
       <section className="wrap section re-page">
         <h1 className="mr-title">Không mở được công thức</h1>
-        <p role="alert" className="re-error">{text}</p>
+        <ErrorBanner>{text}</ErrorBanner>
         <div className="re-bar">
-          <Link className="mr-btn primary" to="/cong-thuc-cua-toi">Về Công thức của tôi</Link>
+          <Link className="btn" to="/cong-thuc-cua-toi">Về Công thức của tôi</Link>
           {retryable && (
-            <button type="button" className="mr-btn" onClick={() => setAttempt((n) => n + 1)}>Thử lại</button>
+            <button type="button" className="btn-secondary" onClick={() => setAttempt((n) => n + 1)}>Thử lại</button>
           )}
         </div>
       </section>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../p3/auth";
+import { EmptyState, ErrorBanner, LoadingState, StatusAlert } from "../../shared/UiState";
 import { AdminShell, adminFetch } from "./AdminShell";
 
 const STATUS_LABELS = {
@@ -245,19 +246,16 @@ export function AdminModerationPage() {
         </button>
       </div>
 
-      {listLoading && <p role="status">Đang tải danh sách công thức…</p>}
+      {listLoading && <LoadingState text="Đang tải danh sách công thức…" />}
       {listError && (
-        <p role="alert" className="error">
-          {listError}{" "}
-          <button type="button" onClick={() => setReloadTick((n) => n + 1)}>
-            Thử lại
-          </button>
-        </p>
+        <ErrorBanner onRetry={() => setReloadTick((n) => n + 1)}>
+          {listError}
+        </ErrorBanner>
       )}
 
       <div className="mod-layout">
         {!listLoading && listData.items.length === 0 && (
-          <p>Không có công thức nào phù hợp bộ lọc.</p>
+          <EmptyState description="Không có công thức nào phù hợp bộ lọc." />
         )}
 
         {!listLoading && listData.items.length > 0 && (
@@ -293,10 +291,10 @@ export function AdminModerationPage() {
                       </td>
                       <td>
                         <div className="mod-badges">
-                          <span className={`mod-badge ${item.moderationStatus}`}>
+                          <span className={`ui-status ${item.moderationStatus}`}>
                             {STATUS_LABELS[item.moderationStatus] || item.moderationStatus}
                           </span>
-                          <span className={`mod-badge ${item.visibility}`}>
+                          <span className={`ui-status ${item.visibility}`}>
                             {VISIBILITY_LABELS[item.visibility] || item.visibility}
                           </span>
                         </div>
@@ -351,12 +349,8 @@ export function AdminModerationPage() {
           </div>
         )}
 
-        {detailLoading && <p role="status">Đang tải chi tiết công thức…</p>}
-        {detailError && (
-          <p role="alert" className="error">
-            {detailError}
-          </p>
-        )}
+        {detailLoading && <LoadingState text="Đang tải chi tiết công thức…" />}
+        <ErrorBanner>{detailError}</ErrorBanner>
 
         {!detailLoading && detail && (
           <article className="mod-detail" aria-label="Chi tiết kiểm duyệt công thức">
@@ -370,20 +364,20 @@ export function AdminModerationPage() {
                 </p>
               </div>
               <div className="mod-badges">
-                <span className={`mod-badge ${detail.moderationStatus}`}>
+                <span className={`ui-status ${detail.moderationStatus}`}>
                   {STATUS_LABELS[detail.moderationStatus] || detail.moderationStatus}
                 </span>
-                <span className={`mod-badge ${detail.visibility}`}>
+                <span className={`ui-status ${detail.visibility}`}>
                   {VISIBILITY_LABELS[detail.visibility] || detail.visibility}
                 </span>
               </div>
             </div>
 
             {detail.draft && detail.published && (
-              <p className="mod-notice">
+              <StatusAlert tone="warn">
                 Công thức này đã có bản công khai. Duyệt bản nháp mới sẽ thay thế nội dung công
                 khai hiện tại.
-              </p>
+              </StatusAlert>
             )}
 
             {detail.rejectReason && (
@@ -392,25 +386,15 @@ export function AdminModerationPage() {
               </p>
             )}
 
-            {actionMessage && (
-              <p role="status" className="mod-success">
-                {actionMessage}
-              </p>
-            )}
+            <StatusAlert tone="success">{actionMessage}</StatusAlert>
 
             {actionError && (
-              <div role="alert" className="error">
-                {actionError}{" "}
-                {conflictError && (
-                  <button
-                    type="button"
-                    className="admin-btn"
-                    onClick={() => setReloadTick((n) => n + 1)}
-                  >
-                    Tải lại bản mới
-                  </button>
-                )}
-              </div>
+              <ErrorBanner
+                onRetry={conflictError ? () => setReloadTick((n) => n + 1) : undefined}
+                retryLabel="Tải lại bản mới"
+              >
+                {actionError}
+              </ErrorBanner>
             )}
 
             {detail.draft && detail.published && (
