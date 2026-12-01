@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../p3/auth";
+import { EmptyState, ErrorBanner, LoadingState, StatusAlert } from "../../shared/UiState";
 import { AdminShell, adminFetch } from "./AdminShell";
 import "./adminCategories.css";
 
-const DEFAULT_COLOR = "#d95d39";
+const DEFAULT_COLOR = "#C8361D";
 const EMPTY_FORM = { name: "", icon: "", color: DEFAULT_COLOR };
 
 export function AdminCategoriesPage() {
@@ -137,12 +138,12 @@ export function AdminCategoriesPage() {
           />
         </label>
         <label className="cat-field">
-          <span>Biểu tượng (emoji)</span>
+          <span>Biểu tượng (ký tự hoặc emoji)</span>
           <input
             type="text"
             value={form.icon}
             maxLength={16}
-            placeholder="🍲"
+            placeholder="Ví dụ: Món chính"
             onChange={(e) => setForm({ ...form, icon: e.target.value })}
           />
         </label>
@@ -154,13 +155,9 @@ export function AdminCategoriesPage() {
             onChange={(e) => setForm({ ...form, color: e.target.value })}
           />
         </label>
-        {formError && (
-          <p role="alert" className="error cat-form-error">
-            {formError}
-          </p>
-        )}
+        {formError && <ErrorBanner className="cat-form-error">{formError}</ErrorBanner>}
         <div className="cat-form-actions">
-          <button type="submit" className="mod-btn-primary" disabled={busy}>
+          <button type="submit" className="btn" disabled={busy}>
             {busy ? "Đang lưu…" : editingId ? "Lưu thay đổi" : "Thêm loại món"}
           </button>
           {editingId && (
@@ -171,26 +168,17 @@ export function AdminCategoriesPage() {
         </div>
       </form>
 
-      {message && (
-        <p role="status" className="mod-success">
-          {message}
-        </p>
-      )}
-      {rowError && (
-        <p role="alert" className="error">
-          {rowError}
-        </p>
-      )}
-      {loading && <p role="status">Đang tải danh sách loại món…</p>}
+      <StatusAlert tone="success">{message}</StatusAlert>
+      <ErrorBanner>{rowError}</ErrorBanner>
+      {loading && <LoadingState text="Đang tải danh sách loại món…" />}
       {listError && (
-        <p role="alert" className="error">
-          {listError}{" "}
-          <button type="button" className="admin-btn" onClick={() => setReloadTick((n) => n + 1)}>
-            Thử lại
-          </button>
-        </p>
+        <ErrorBanner onRetry={() => setReloadTick((n) => n + 1)}>
+          {listError}
+        </ErrorBanner>
       )}
-      {!loading && !listError && items.length === 0 && <p>Chưa có loại món nào.</p>}
+      {!loading && !listError && items.length === 0 && (
+        <EmptyState description="Chưa có loại món nào." />
+      )}
 
       {items.length > 0 && (
         <div className="admin-table-wrap">

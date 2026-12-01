@@ -1,0 +1,430 @@
+:root {
+  /* 1. Biến màu chuẩn */
+  --tomato: #C8361D;
+  --mango: #FFB703;
+  --leaf: #1F7A4D;
+  --teal: #0F6E7A;
+  --berry: #8E2C6B;
+  --cream: #FFF8EE;
+  --surface: #FFFFFF;
+  --ink: #2B1A12;
+  --muted: #6B5449;
+
+  /* Biến dẫn xuất giữ đúng bảng màu & tương phản >= 4.5:1 */
+  --tomato-dark: #A52813;
+  --tomato-soft: #FDECE8;
+  --tomato-border: #E5988B;
+  --mango-hover: #ECA600;
+  --mango-soft: #FFF1CC;
+  --mango-border: #E0A81E;
+  --leaf-dark: #175C3A;
+  --leaf-soft: #E5F3EC;
+  --leaf-border: #9CCCB3;
+  --teal-dark: #0A535C;
+  --teal-soft: #E6F4F6;
+  --teal-border: #8EC7CF;
+  --berry-hover: #732156;
+  --berry-soft: #F6E6F0;
+  --cream-soft: #F6ECE0;
+  --neutral-soft: #EAE3DC;
+  --pastel-teal: #DCF0F4;
+  --pastel-leaf: #DCF2E5;
+  --pastel-tomato: #FDE4DE;
+  --pastel-mango: #FFF0C2;
+  --pastel-berry: #F6E2EF;
+  --line: #DFD3C6;
+  --input-border: #8A7266;
+
+  /* Alias tương thích chung */
+  --brand: var(--tomato);
+  --brand-dark: var(--tomato-dark);
+  --brand-soft: var(--tomato-soft);
+  --brand-border: var(--tomato-border);
+  --forest: var(--leaf);
+  --accent: var(--tomato);
+  --accent-dark: var(--tomato-dark);
+  --gold: var(--mango);
+  --gold-soft: var(--mango-soft);
+  --paper: var(--cream);
+  --surface-soft: var(--cream-soft);
+
+  /* Typography */
+  --heading-font: "Baloo 2", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --body-font: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Shape & Shadow */
+  --radius-card: 6px;
+  --radius-input: 6px;
+  --radius-btn: 6px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 4px rgba(43, 26, 18, 0.06);
+  --shadow-card: 0 4px 14px rgba(43, 26, 18, 0.08);
+  --shadow-md: var(--shadow-card);
+
+  color: var(--ink);
+  background: var(--cream);
+  font: 400 16px/1.6 var(--body-font);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font: 400 16px/1.6 var(--body-font);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+summary {
+  cursor: pointer;
+}
+
+button {
+  color: inherit;
+}
+
+p,
+figure {
+  margin: 0;
+}
+
+p {
+  color: var(--ink);
+}
+
+small,
+.meta,
+.muted-copy {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Tiêu đề chuẩn */
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--heading-font);
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+h1 {
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+h3 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* Focus */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.on-tomato a:focus-visible,
+.on-tomato button:focus-visible,
+.on-tomato input:focus-visible,
+.btn-danger:focus-visible {
+  outline: 3px solid var(--surface);
+  outline-offset: 2px;
+}
+
+/* Khung nội dung chuẩn */
+.wrap {
+  width: min(1120px, calc(100% - 32px));
+  margin-inline: auto;
+}
+
+/* Nút dùng chung: cao >= 44px, bo gọn 10px, chữ 15px */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.btn-berry,
+.smallbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 18px;
+  border-radius: var(--radius-btn);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.smallbtn,
+.btn-secondary {
+  border: 1.5px solid var(--input-border);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.smallbtn:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled) {
+  background: var(--cream-soft);
+  border-color: var(--ink);
+}
+
+.btn,
+.btn-primary {
+  border: 0;
+  background: var(--mango);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn:hover:not(:disabled),
+.btn-primary:hover:not(:disabled) {
+  background: var(--mango-hover);
+}
+
+.btn-danger {
+  border: 0;
+  background: var(--tomato);
+  color: var(--surface);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--tomato-dark);
+}
+
+.btn-berry {
+  border: 0;
+  background: var(--berry);
+  color: var(--surface);
+}
+
+.btn-berry:hover:not(:disabled) {
+  background: var(--berry-hover);
+}
+
+.btn:active:not(:disabled),
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled),
+.btn-danger:active:not(:disabled),
+.btn-berry:active:not(:disabled),
+.smallbtn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn:disabled,
+.btn-primary:disabled,
+.btn-secondary:disabled,
+.btn-danger:disabled,
+.btn-berry:disabled,
+.smallbtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Ô nhập dùng chung: cao 46px, bo 6px, viền #8A7266, căn giữa dọc chuẩn */
+.ui-input,
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not(.raw-input),
+select:not(.raw-select) {
+  height: 46px;
+  min-height: 46px;
+  border-radius: var(--radius-input);
+  border: 1.5px solid var(--input-border);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 10px 14px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+textarea:not(.raw-input) {
+  min-height: 96px;
+  border-radius: var(--radius-input);
+  border: 1.5px solid var(--input-border);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 12px 14px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--tomato);
+}
+
+/* Thẻ dùng chung */
+.ui-card {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--line);
+}
+
+/* Trạng thái đồng nhất: luôn kèm chữ & tương phản chuẩn */
+.ui-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.ui-status.draft {
+  background: var(--neutral-soft);
+  color: var(--ink);
+}
+
+.ui-status.pending {
+  background: var(--mango);
+  color: var(--ink);
+}
+
+.ui-status.approved,
+.ui-status.visible {
+  background: var(--leaf);
+  color: var(--surface);
+}
+
+.ui-status.rejected,
+.ui-status.hidden {
+  background: var(--tomato);
+  color: var(--surface);
+}
+
+/* Thông báo, lỗi, trống & đang tải dùng chung */
+.ui-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-input);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  margin-top: 12px;
+}
+
+.ui-alert svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.ui-alert-error,
+.error {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-input);
+  border: 1px solid var(--tomato-border);
+  background: var(--tomato-soft);
+  color: var(--tomato-dark);
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.ui-alert-info {
+  border: 1px solid var(--teal-border);
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+}
+
+.ui-alert-success {
+  border: 1px solid var(--leaf-border);
+  background: var(--leaf-soft);
+  color: var(--leaf-dark);
+}
+
+.ui-alert-warn {
+  border: 1px solid var(--mango-border);
+  background: var(--mango-soft);
+  color: var(--ink);
+}
+
+.ui-state-box {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 28px 20px;
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--line);
+  margin-top: 18px;
+}
+
+.ui-state-box svg {
+  color: var(--tomato);
+}
+
+.ui-state-box p {
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 440px;
+}
+
+.ui-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Đảm bảo mọi icon Lucide dùng strokeWidth 2 */
+.lucide {
+  stroke-width: 2;
+  flex-shrink: 0;
+}

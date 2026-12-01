@@ -14,6 +14,7 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import { useAuth } from "../../p3/auth";
+import { EmptyState, ErrorBanner, LoadingState, StatusAlert } from "../../shared/UiState";
 import { MemberGate } from "./MemberGate";
 import {
   deleteRecipe, isAbort, listMyRecipes, submitRecipe,
@@ -143,14 +144,30 @@ function RecipeCard({ recipe, onChanged, onNotice }) {
       <div className="mr-body">
         <div className="mr-headline">
           <h3>{title}</h3>
-          <span className={`mr-badge ${status}`}>{STATUS_LABELS[status]}</span>
-          {recipe.visibility === "hidden" && <span className="mr-badge hidden">Đang bị ẩn</span>}
+          <span className={`ui-status ${status}`}>
+            {(() => {
+              const BadgeIcon = STATUS_ICONS[status] || FileEdit;
+              return <BadgeIcon size={15} strokeWidth={2} aria-hidden="true" />;
+            })()}
+            <span>{STATUS_LABELS[status]}</span>
+          </span>
+          {recipe.visibility === "hidden" && (
+            <span className="ui-status hidden">
+              <AlertCircle size={15} strokeWidth={2} aria-hidden="true" />
+              <span>Đang bị ẩn</span>
+            </span>
+          )}
         </div>
         {content?.summary && <p className="mr-summary">{content.summary}</p>}
         <p className="mr-meta">
-          {minutes > 0 && <>{minutes} phút · </>}
-          {content?.difficulty && <>{content.difficulty} · </>}
-          Cập nhật {formatDateTime(recipe.updatedAt) || "gần đây"}
+          {minutes > 0 && (
+            <span className="meta">
+              <Clock size={16} strokeWidth={2} aria-hidden="true" />
+              {minutes} phút
+            </span>
+          )}
+          {content?.difficulty && <span>· {content.difficulty}</span>}
+          <span>· Cập nhật {formatDateTime(recipe.updatedAt) || "gần đây"}</span>
         </p>
 
         {status === "rejected" && (
@@ -205,10 +222,10 @@ function RecipeCard({ recipe, onChanged, onNotice }) {
           )}
         </div>
         {error && (
-          <p className="mr-error" role="alert">
+          <ErrorBanner>
             {error}{" "}
             {status !== "pending" && <Link className="mr-link" to={editPath}>Mở form để bổ sung</Link>}
-          </p>
+          </ErrorBanner>
         )}
       </div>
     </li>
@@ -231,15 +248,15 @@ function StatusSection({ status, reloadKey, hidden, onChanged, onNotice, onSettl
       </div>
       <p className="mr-hint">{SECTION_HINTS[status]}</p>
 
-      {list.loading && list.items.length === 0 && <p role="status">Đang tải…</p>}
+      {list.loading && list.items.length === 0 && <LoadingState />}
       {list.error && (
-        <p className="mr-error" role="alert">
+        <ErrorBanner>
           {list.error.message}{" "}
           {list.error.status === 401 && <Link className="mr-link" to="/dang-nhap" state={{ returnTo: "/cong-thuc-cua-toi" }}>Đăng nhập lại</Link>}
-        </p>
+        </ErrorBanner>
       )}
       {!list.loading && !list.error && list.items.length === 0 && (
-        <p className="mr-empty">Chưa có món nào ở mục này.</p>
+        <EmptyState description="Chưa có món nào ở mục này." />
       )}
       {list.items.length > 0 && (
         <ul className="mr-list">
@@ -250,10 +267,10 @@ function StatusSection({ status, reloadKey, hidden, onChanged, onNotice, onSettl
       )}
       {list.items.length < list.total && (
         <div className="mr-more">
-          <button type="button" className="mr-btn" disabled={list.more.loading} onClick={list.loadMore}>
+          <button type="button" className="btn-secondary" disabled={list.more.loading} onClick={list.loadMore}>
             {list.more.loading ? "Đang tải…" : `Xem thêm (${list.total - list.items.length})`}
           </button>
-          {list.more.error && <span className="mr-error" role="alert">{list.more.error}</span>}
+          {list.more.error && <ErrorBanner>{list.more.error}</ErrorBanner>}
         </div>
       )}
     </section>
@@ -296,7 +313,7 @@ function MyRecipes() {
 
   return (
     <section className="wrap section mr-page">
-      <div className="mr-profile-banner">
+      <div className="mr-profile-banner on-tomato">
         <div className="mr-profile-main">
           <div className="mr-avatar" aria-hidden="true">{initial}</div>
           <div>
@@ -310,8 +327,8 @@ function MyRecipes() {
             </div>
           </div>
         </div>
-        <Link className="mr-write-cta" to="/cong-thuc/moi">
-          <Plus size={16} aria-hidden="true" /> Viết món mới
+        <Link className="btn" to="/cong-thuc/moi">
+          <Plus size={18} strokeWidth={2} aria-hidden="true" /> Viết món mới
         </Link>
       </div>
 
@@ -388,13 +405,17 @@ function MyRecipes() {
 
       <div ref={listRef} className="mr-list-anchor" />
 
-      <p className="mr-notice" role="status" hidden={!notice}>{notice}</p>
+      <StatusAlert tone="success">{notice}</StatusAlert>
 
       {isEmpty && activeTab === "all" && (
-        <div className="mr-empty big">
-          <p>Bạn chưa có công thức nào. Bắt đầu bằng một món quen thuộc trong bếp nhà bạn nhé.</p>
-          <Link className="mr-btn primary" to="/cong-thuc/moi">+ Viết món đầu tiên</Link>
-        </div>
+        <EmptyState
+          description="Bạn chưa có công thức nào. Bắt đầu bằng một món quen thuộc trong bếp nhà bạn nhé."
+          action={
+            <Link className="btn" to="/cong-thuc/moi">
+              <Plus size={18} strokeWidth={2} aria-hidden="true" /> Viết món đầu tiên
+            </Link>
+          }
+        />
       )}
 
       {STATUS_ORDER.map((status) => (

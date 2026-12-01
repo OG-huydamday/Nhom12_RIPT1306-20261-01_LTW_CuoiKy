@@ -16,9 +16,11 @@ import {
   Users,
   CalendarPlus,
   Utensils,
+  UtensilsCrossed,
   ListChecks,
 } from "lucide-react";
 import { useAuth } from "../../p3/auth";
+import { EmptyState, ErrorBanner, LoadingState } from "../../shared/UiState";
 import { RecipeReviews } from "../reviews/RecipeReviews";
 import { useResource, useDebounce, writeFavorite } from "./useRecipes";
 import "./discovery.css";
@@ -32,14 +34,14 @@ const emptyFilters = {
   maxTime: "",
 };
 function Status({ resource }) {
-  if (resource.error)
+  if (resource.error) {
     return (
-      <p role="alert">
-        {resource.error.message}{" "}
-        <button onClick={resource.retry}>Thử lại</button>
-      </p>
+      <ErrorBanner onRetry={resource.retry}>
+        {resource.error.message}
+      </ErrorBanner>
     );
-  if (resource.loading) return <p role="status">Đang tải…</p>;
+  }
+  if (resource.loading) return <LoadingState />;
   return null;
 }
 export function useFavorites() {
@@ -114,7 +116,7 @@ function Cards({ items, fav, showMatch = false }) {
               <img src={r.image} alt={r.title} loading="lazy" />
             ) : (
               <div className="recipe-thumb-placeholder" aria-hidden="true">
-                <span>🍲 Bếp Nhà</span>
+                <span><UtensilsCrossed size={24} aria-hidden="true" /> Bếp Nhà</span>
                 <small>Chưa có ảnh</small>
               </div>
             )}
@@ -357,7 +359,7 @@ export function Discover() {
       {fav.list.error && fav.list.error.status !== 401 && (
         <Status resource={fav.list} />
       )}
-      {fav.error && <p role="alert">{fav.error}</p>}
+      <ErrorBanner>{fav.error}</ErrorBanner>
       {recipes.data && (
         <>
           <p aria-live="polite">
@@ -373,6 +375,8 @@ export function Discover() {
           {(page > 1 || recipes.data.total > perPage) && (
             <div className="pager">
               <button
+                type="button"
+                className="btn-secondary"
                 disabled={page <= 1}
                 onClick={() => update("page", String(page - 1))}
               >
@@ -380,6 +384,8 @@ export function Discover() {
               </button>
               <span>Trang {page}</span>
               <button
+                type="button"
+                className="btn-secondary"
                 disabled={page * perPage >= recipes.data.total}
                 onClick={() => update("page", String(page + 1))}
               >
@@ -398,28 +404,36 @@ export function Favorites() {
     <section className="wrap section discovery">
       <h1>Món yêu thích</h1>
       {fav.restoring ? (
-        <p>Đang đọc tài khoản…</p>
+        <LoadingState text="Đang đọc tài khoản…" />
       ) : !fav.session || fav.list.error?.status === 401 ? (
-        <div className="fav-empty">
-          <h2>Chưa mở bộ sưu tập</h2>
-          <p>Đăng nhập để lưu lại những công thức bạn muốn nấu lại.</p>
-          <button className="plan-action-btn" onClick={() => fav.loginFor(null)}>Đăng nhập ngay</button>
-        </div>
+        <EmptyState
+          icon={Heart}
+          title="Chưa mở bộ sưu tập"
+          description="Đăng nhập để lưu lại những công thức bạn muốn nấu lại."
+          action={
+            <button type="button" className="btn" onClick={() => fav.loginFor(null)}>
+              Đăng nhập ngay
+            </button>
+          }
+        />
       ) : (
         <>
           <Status resource={fav.list} />
-          {fav.error && <p role="alert">{fav.error}</p>}
+          <ErrorBanner>{fav.error}</ErrorBanner>
           {fav.list.data &&
             (fav.list.data.items.length ? (
               <Cards items={fav.list.data.items} fav={fav} />
             ) : (
-              <div className="fav-empty">
-                <h2>Chưa có món yêu thích</h2>
-                <p>Bạn chưa lưu món nào vào bộ sưu tập.</p>
-                <Link className="plan-action-btn" to="/kham-pha">
-                  Khám phá món ngon <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </div>
+              <EmptyState
+                icon={Heart}
+                title="Chưa có món yêu thích"
+                description="Bạn chưa lưu món nào vào bộ sưu tập."
+                action={
+                  <Link className="btn" to="/kham-pha">
+                    Khám phá món ngon <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />
+                  </Link>
+                }
+              />
             ))}
         </>
       )}
@@ -467,18 +481,15 @@ export function RecipePreview() {
   return (
     <section className="wrap section discovery recipe-preview">
       <Link to="/kham-pha">← Khám phá</Link>
-      {recipe.loading && <p role="status">Đang tải…</p>}
+      {recipe.loading && <LoadingState text="Đang tải công thức…" />}
       {recipe.error && (
         <div className="rp-missing" role="alert">
           <h1>Không mở được công thức</h1>
-          <p>{recipe.error.message}</p>
+          <ErrorBanner onRetry={recipe.retry}>{recipe.error.message}</ErrorBanner>
           <div className="preview-actions">
-            <Link className="plan-action-btn" to="/kham-pha">
+            <Link className="btn" to="/kham-pha">
               ← Về trang Khám phá
             </Link>
-            <button type="button" onClick={recipe.retry}>
-              Thử lại
-            </button>
           </div>
         </div>
       )}
@@ -516,7 +527,7 @@ export function RecipePreview() {
               <img className="rp-cover" src={r.image} alt={r.title} />
             ) : (
               <div className="recipe-thumb-placeholder rp-cover-empty" aria-hidden="true">
-                <span>🍲 Bếp Nhà</span>
+                <span><UtensilsCrossed size={24} aria-hidden="true" /> Bếp Nhà</span>
                 <small>Chưa có ảnh</small>
               </div>
             )}

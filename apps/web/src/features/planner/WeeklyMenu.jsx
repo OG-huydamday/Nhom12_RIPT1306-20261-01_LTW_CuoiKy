@@ -4,16 +4,19 @@ import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   Moon,
   Plus,
   RefreshCw,
   Save,
-  ShoppingCart,
+  ShoppingBasket,
   Sun,
   Sunrise,
   Trash2,
 } from "lucide-react";
 import { useAuth } from "../../p3/auth";
+import { EmptyState, ErrorBanner, LoadingState, StatusAlert } from "../../shared/UiState";
 import { request, useResource, useDebounce } from "./useRecipes";
 import { actions, createMenuStore, monday, shopping } from "./weekStore";
 import "./weekly.css";
@@ -40,9 +43,27 @@ function PickRecipe({ add, close }) {
   const result = useResource(
     "/recipes?limit=6&page=" + page + "&q=" + encodeURIComponent(term),
   );
+  const [cached, setCached] = useState(null);
+
+  useEffect(() => {
+    if (result.data) setCached(result.data);
+  }, [result.data]);
+
+  const listData = result.data ?? cached;
+  const totalPages = listData ? Math.max(1, Math.ceil(listData.total / 6)) : 1;
+
   return (
-    <section className="week-picker">
-      <h3>Chọn món cho bữa</h3>
+    <section className="week-picker" aria-busy={result.loading}>
+      <div className="week-picker-head">
+        <h3>Chọn món cho bữa</h3>
+        <button
+          type="button"
+          className="week-picker-close"
+          onClick={close}
+        >
+          Đóng
+        </button>
+      </div>
       <label>
         Tìm tên món{" "}
         <input
@@ -53,31 +74,47 @@ function PickRecipe({ add, close }) {
           }}
         />
       </label>
-      {result.loading && <p>Đang tìm món…</p>}
-      {result.error && <button onClick={result.retry}>Thử lại</button>}
-      {result.data && (
+      {!listData && result.loading && <p className="muted-copy">Đang tìm món…</p>}
+      {result.error && (
+        <ErrorBanner onRetry={result.retry}>{result.error.message}</ErrorBanner>
+      )}
+      {listData && (
         <>
-          <ul>
-            {result.data.items.map((r) => (
+          <ul className={result.loading ? "is-updating" : undefined}>
+            {listData.items.map((r) => (
               <li key={r.id}>
-                <button onClick={() => add(r.id)}>{r.title}</button>
+                <button type="button" onClick={() => add(r.id)}>
+                  {r.title}
+                </button>
               </li>
             ))}
           </ul>
-          {!result.data.total && <p>Chưa có món phù hợp.</p>}
-          <button disabled={page === 1} onClick={() => setPage(page - 1)}>
-            Trước
-          </button>{" "}
-          Trang {page}{" "}
-          <button
-            disabled={page * 6 >= result.data.total}
-            onClick={() => setPage(page + 1)}
-          >
-            Sau
-          </button>
+          {!listData.total && <p className="muted-copy">Chưa có món phù hợp.</p>}
+          <div className="week-picker-pager">
+            <button
+              type="button"
+              className="week-picker-nav"
+              aria-label="Trang trước"
+              disabled={page <= 1 || result.loading}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+            >
+              <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+            </button>
+            <span className="week-picker-page">
+              {page} / {totalPages}
+            </span>
+            <button
+              type="button"
+              className="week-picker-nav"
+              aria-label="Trang sau"
+              disabled={page * 6 >= listData.total || result.loading}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
+            </button>
+          </div>
         </>
       )}
-      <button onClick={close}>Đóng</button>
     </section>
   );
 }
@@ -88,7 +125,7 @@ function Checklist({ rows, skipped }) {
     <section className="week-shopping">
       <div className="week-shopping-head">
         <h2>
-          <ShoppingCart size={22} aria-hidden="true" />
+          <ShoppingBasket size={24} strokeWidth={2} aria-hidden="true" />
           Danh sách đi chợ
         </h2>
         {rows.length > 0 && (
@@ -292,12 +329,12 @@ function Editor() {
           </button>
         </p>
       )}
-      {menu.error && <p role="alert">{menu.error}</p>}
-      {notice && <p role="status">{notice}</p>}
+      {menu.error && <ErrorBanner>{menu.error}</ErrorBanner>}
+      {notice && <StatusAlert tone="success">{notice}</StatusAlert>}
       {menu.status === "loading" ? (
-        <p>Đang đọc tuần…</p>
+        <LoadingState text="Đang đọc thực đơn tuần…" />
       ) : menu.status === "loadError" ? (
-        <button onClick={reload}>Thử lại</button>
+        <ErrorBanner onRetry={reload}>Chưa tải được thực đơn tuần.</ErrorBanner>
       ) : (
         <>
           <fieldset disabled={busy} className="week-grid">
@@ -429,24 +466,30 @@ function MemberPlanner() {
 export function WeeklyMenuPage() {
   const { session, loading } = useAuth(),
     location = useLocation();
-  if (loading) return <p className="wrap section">Đang đọc tài khoản…</p>;
+  if (loading) {
+    return (
+      <section className="wrap section">
+        <LoadingState text="Đang đọc tài khoản…" />
+      </section>
+    );
+  }
   if (!session)
     return (
       <section className="wrap section week-page">
-        <div className="week-empty-card">
-          <h1>Thực đơn tuần</h1>
-          <p>
-            Xếp món cho 7 ngày (Sáng, Trưa, Tối), tự nhân khẩu phần và tổng hợp
-            danh sách nguyên liệu đi chợ gọn trong một màn hình.
-          </p>
-          <Link
-            className="btn"
-            to="/dang-nhap"
-            state={{ returnTo: location.pathname + location.search }}
-          >
-            Đăng nhập để lập thực đơn
-          </Link>
-        </div>
+        <EmptyState
+          icon={CalendarDays}
+          title="Thực đơn tuần"
+          description="Xếp món cho 7 ngày (Sáng, Trưa, Tối), tự nhân khẩu phần và tổng hợp danh sách nguyên liệu đi chợ gọn trong một màn hình."
+          action={
+            <Link
+              className="btn"
+              to="/dang-nhap"
+              state={{ returnTo: location.pathname + location.search }}
+            >
+              Đăng nhập để lập thực đơn
+            </Link>
+          }
+        />
       </section>
     );
   return <MemberPlanner key={session.user.id} />;
