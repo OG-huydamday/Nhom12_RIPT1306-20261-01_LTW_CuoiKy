@@ -128,6 +128,46 @@
   gap: 6px;
 }
 
+.mod-update-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--teal-border);
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mod-diff-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-input);
+  border: 1px solid var(--line);
+  background: var(--cream-soft);
+  font-size: 14px;
+}
+
+.mod-diff-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mod-diff-tag {
+  padding: 2px 9px;
+  border-radius: var(--radius-btn);
+  background: var(--surface);
+  border: 1px solid var(--mango-border);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .mod-selected-row {
   background: var(--tomato-soft);
 }

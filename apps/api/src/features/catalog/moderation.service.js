@@ -1,5 +1,7 @@
+import mongoose from 'mongoose';
 import { Category } from '../../models/Category.js';
 import { Recipe } from '../../models/Recipe.js';
+import { Review } from '../../models/Review.js';
 import { User } from '../../models/User.js';
 
 export class ModerationError extends Error {
@@ -12,14 +14,17 @@ export class ModerationError extends Error {
 
 const notFound = () => new ModerationError(404, 'NOT_FOUND', 'Không tìm thấy công thức.');
 
-function summary(recipe) {
+function summary(recipe, extra = {}) {
   return {
     id: recipe._id,
     moderationStatus: recipe.moderationStatus,
     visibility: recipe.visibility,
     draftVersion: recipe.draftVersion,
     publishedVersion: recipe.publishedVersion,
+    ratingAverage: recipe.ratingAverage ?? 0,
+    ratingCount: recipe.ratingCount ?? 0,
     rejectReason: recipe.rejectReason ?? null,
+    ...extra,
   };
 }
 
@@ -111,40 +116,70 @@ export async function reviewRecipe({ recipeId, action, version, reason }) {
     throw new ModerationError(409, 'CONFLICT', 'Công thức chờ duyệt không có bản nháp để duyệt.');
   }
 
-  let update;
   if (action === 'reject') {
-    update = { $set: { moderationStatus: 'rejected', rejectReason: reason } };
-  } else {
-    recipe.published = recipe.draft.toObject();
-    try {
-      await recipe.validate();
-    } catch (error) {
-      if (error.name === 'ValidationError') {
-        throw new ModerationError(400, 'INVALID_INPUT', 'Bản chờ duyệt chưa đủ thông tin bắt buộc để công khai.');
-      }
-      throw error;
+    const updated = await Recipe.findOneAndUpdate(
+      { _id: recipe._id, deletedAt: null, moderationStatus: 'pending', draftVersion: version },
+      { $set: { moderationStatus: 'rejected', rejectReason: reason } },
+      { new: true },
+    ).lean();
+    if (!updated) {
+      throw new ModerationError(409, 'CONFLICT', 'Công thức vừa được xử lý hoặc cập nhật ở nơi khác. Hãy tải lại.');
     }
-    update = {
-      $set: {
-        published: recipe.published.toObject(),
-        draft: null,
-        moderationStatus: 'approved',
-        publishedAt: recipe.publishedAt ?? new Date(),
-      },
-      $inc: { publishedVersion: 1 },
-      $unset: { rejectReason: 1 },
-    };
+    return summary(updated);
   }
 
-  const updated = await Recipe.findOneAndUpdate(
-    { _id: recipe._id, deletedAt: null, moderationStatus: 'pending', draftVersion: version },
-    update,
-    { new: true },
-  ).lean();
-  if (!updated) {
-    throw new ModerationError(409, 'CONFLICT', 'Công thức vừa được xử lý hoặc cập nhật ở nơi khác. Hãy tải lại.');
+  const isUpdate = Boolean(recipe.published);
+  recipe.published = recipe.draft.toObject();
+  try {
+    await recipe.validate();
+  } catch (error) {
+    if (error.name === 'ValidationError') {
+      throw new ModerationError(400, 'INVALID_INPUT', 'Bản chờ duyệt chưa đủ thông tin bắt buộc để công khai.');
+    }
+    throw error;
   }
-  return summary(updated);
+
+  const setFields = {
+    published: recipe.published.toObject(),
+    draft: null,
+    moderationStatus: 'approved',
+    publishedAt: recipe.publishedAt ?? new Date(),
+  };
+  if (isUpdate) {
+    // Cập nhật sau khi đã duyệt phải đặt lại sao và toàn bộ đánh giá/bình luận cũ về ban đầu;
+    // vẫn giữ nguyên _id để không mất khỏi sổ tay Yêu thích / Thực đơn đã lưu của người dùng.
+    setFields.ratingSum = 0;
+    setFields.ratingCount = 0;
+    setFields.ratingAverage = 0;
+  }
+
+  const update = {
+    $set: setFields,
+    $inc: { publishedVersion: 1 },
+    $unset: { rejectReason: 1 },
+  };
+
+  let updated;
+  const session = await mongoose.startSession();
+  try {
+    await session.withTransaction(async () => {
+      updated = await Recipe.findOneAndUpdate(
+        { _id: recipe._id, deletedAt: null, moderationStatus: 'pending', draftVersion: version },
+        update,
+        { new: true, session },
+      ).lean();
+      if (!updated) {
+        throw new ModerationError(409, 'CONFLICT', 'Công thức vừa được xử lý hoặc cập nhật ở nơi khác. Hãy tải lại.');
+      }
+      if (isUpdate) {
+        await Review.deleteMany({ recipe: recipe._id }, { session });
+      }
+    });
+  } finally {
+    await session.endSession();
+  }
+
+  return summary(updated, { isUpdate, ratingsReset: isUpdate });
 }
 
 export async function setRecipeVisibility({ recipeId, visibility }) {

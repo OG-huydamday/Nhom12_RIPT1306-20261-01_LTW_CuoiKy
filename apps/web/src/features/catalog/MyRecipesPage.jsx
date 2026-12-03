@@ -177,7 +177,8 @@ function RecipeCard({ recipe, onChanged, onNotice }) {
         )}
         {publishedElsewhere && (
           <p className="mr-note">
-            Bản đã duyệt trước đó vẫn đang hiển thị cho đến khi bản sửa này được duyệt.
+            Bản đã duyệt trước đó vẫn hiển thị và giữ nguyên trong sổ tay của người dùng.
+            Khi bản cập nhật được quản trị viên duyệt, nội dung mới sẽ thay thế, điểm sao và đánh giá cũ sẽ đặt lại về 0.
           </p>
         )}
         {recipe.visibility === "hidden" && (
@@ -188,7 +189,11 @@ function RecipeCard({ recipe, onChanged, onNotice }) {
           {status === "pending" ? (
             <>
               <Link className="mr-btn" to={editPath}>Xem lại</Link>
-              <span className="mr-hint">Đang chờ duyệt nên chưa sửa hoặc xóa được.</span>
+              <span className="mr-hint">
+                {recipe.published
+                  ? "Bản cập nhật đang chờ quản trị viên duyệt nên chưa thể sửa tiếp."
+                  : "Đang chờ duyệt nên chưa sửa hoặc xóa được."}
+              </span>
             </>
           ) : confirming ? (
             <>
@@ -206,10 +211,20 @@ function RecipeCard({ recipe, onChanged, onNotice }) {
             </>
           ) : (
             <>
-              <Link className="mr-btn" to={editPath}>Sửa</Link>
+              <Link className="mr-btn" to={editPath}>
+                {status === "approved" ? "Cập nhật công thức" : "Sửa"}
+              </Link>
               {(status === "draft" || status === "rejected") && (
                 <button type="button" className="mr-btn primary" disabled={!!busy} onClick={submit}>
-                  {busy === "submit" ? "Đang gửi…" : status === "rejected" ? "Gửi duyệt lại" : "Gửi duyệt"}
+                  {busy === "submit"
+                    ? "Đang gửi…"
+                    : recipe.published
+                      ? status === "rejected"
+                        ? "Gửi lại cập nhật"
+                        : "Gửi cập nhật chờ duyệt"
+                      : status === "rejected"
+                        ? "Gửi duyệt lại"
+                        : "Gửi duyệt"}
                 </button>
               )}
               {status === "approved" && recipe.visibility === "visible" && (

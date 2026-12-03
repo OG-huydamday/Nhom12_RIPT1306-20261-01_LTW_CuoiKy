@@ -14,6 +14,7 @@ import { UPLOAD_DIR } from '../src/features/uploads/upload.routes.js';
 import { uploadedImageName } from '../src/features/uploads/uploadedImage.js';
 import { Category } from '../src/models/Category.js';
 import { Recipe } from '../src/models/Recipe.js';
+import { Review } from '../src/models/Review.js';
 import { User } from '../src/models/User.js';
 
 const PNG = Buffer.from(
@@ -62,6 +63,7 @@ async function start(t) {
   const created = { accounts: [], recipes: [], files: [] };
   t.after(async () => {
     await new Promise(resolve => server.close(resolve));
+    await Review.deleteMany({ recipe: { $in: created.recipes } });
     await Recipe.deleteMany({ _id: { $in: created.recipes } });
     await User.deleteMany({ _id: { $in: created.accounts } });
     await Promise.all(created.files.map(name => rm(path.join(UPLOAD_DIR, name), { force: true })));
@@ -210,17 +212,61 @@ test('Duyệt món: hàng chờ, duyệt/từ chối đúng draftVersion, 409 kh
   assert.equal(await publicStatus(), 200);
   assert.equal((await call(`/api/admin/recipes/${SOME_ID}/visibility`, { method: 'PATCH', as: admin, body: { visibility: 'hidden' } })).status, 404);
 
+  // Lưu món vào sổ tay và đánh giá trước khi tác giả gửi cập nhật
+  assert.equal((await call(`/api/me/favorites/${id}`, { method: 'PUT', as: member })).status, 204);
+  const firstReview = await call(`/api/recipes/${id}/reviews`, {
+    method: 'POST',
+    as: member,
+    body: { stars: 5, comment: 'Rất ngon!' },
+  });
+  assert.equal(firstReview.status, 201);
+  assert.equal((await call(`/api/recipes/${id}`)).data.ratingCount, 1);
+
   const newTitle = `${title} (sửa)`;
   const reEdit = await call(`/api/recipes/${id}`, { method: 'PUT', as: author, body: { title: newTitle } });
   assert.equal(reEdit.status, 200);
   assert.equal(reEdit.data.moderationStatus, 'draft');
-  assert.equal((await call(`/api/recipes/${id}`)).data.title, title);
+  // Trước khi admin duyệt cập nhật, bản công khai, điểm sao và sổ tay đã lưu vẫn giữ nguyên
+  const beforeApprove = await call(`/api/recipes/${id}`);
+  assert.equal(beforeApprove.data.title, title);
+  assert.equal(beforeApprove.data.ratingCount, 1);
+  assert.equal(beforeApprove.data.author.id, author.id);
+
   const reSubmit = await call(`/api/recipes/${id}/submit`, { method: 'POST', as: author });
   assert.equal(reSubmit.status, 200);
+  assert.equal(reSubmit.data.moderationStatus, 'pending');
+  assert.equal((await call(`/api/recipes/${id}`)).data.title, title);
+
   const reApproved = await review({ action: 'approve', version: reSubmit.data.draftVersion });
   assert.equal(reApproved.status, 200);
   assert.equal(reApproved.data.publishedVersion, 2);
-  assert.equal((await call(`/api/recipes/${id}`)).data.title, newTitle);
+  assert.equal(reApproved.data.isUpdate, true);
+  assert.equal(reApproved.data.ratingsReset, true);
+  assert.equal(reApproved.data.ratingCount, 0);
+  assert.equal(reApproved.data.ratingAverage, 0);
+
+  const updatedPublic = await call(`/api/recipes/${id}`);
+  assert.equal(updatedPublic.data.title, newTitle);
+  assert.equal(updatedPublic.data.publishedVersion, 2);
+  assert.equal(updatedPublic.data.ratingCount, 0);
+  assert.equal(updatedPublic.data.ratingAverage, 0);
+  assert.equal((await call(`/api/recipes/${id}/reviews`)).data.total, 0);
+
+  // Món đã lưu trong sổ tay yêu thích trước đó vẫn còn và hiển thị theo tên mới
+  const favsAfter = await call('/api/me/favorites', { as: member });
+  assert.equal(favsAfter.status, 200);
+  assert.equal(favsAfter.data.items.find(item => item.id === id)?.title, newTitle);
+
+  // Người từng đánh giá trước đó có thể đánh giá lại từ đầu trên bản cập nhật mới
+  const freshReview = await call(`/api/recipes/${id}/reviews`, {
+    method: 'POST',
+    as: member,
+    body: { stars: 4, comment: 'Bản cập nhật ổn áp!' },
+  });
+  assert.equal(freshReview.status, 201);
+  assert.equal(freshReview.data.ratingCount, 1);
+  assert.equal(freshReview.data.ratingAverage, 4);
+
   assert.equal((await call(`/api/admin/recipes/${id}`, { as: admin })).data.publishedAt, afterApprove.data.publishedAt);
 
   assert.equal((await call(`/api/recipes/${id}`, { method: 'DELETE', as: author })).status, 200);
