@@ -24,6 +24,35 @@ function formatIngredient(item) {
   return item.note ? `${base} (${item.note})` : base;
 }
 
+function changedFieldsList(draft, published) {
+  if (!draft || !published) return [];
+  const changes = [];
+  if ((draft.title || "") !== (published.title || "")) changes.push("Tên món");
+  if ((draft.summary || "") !== (published.summary || "")) changes.push("Mô tả");
+  if ((draft.image || null) !== (published.image || null)) changes.push("Ảnh bìa");
+  if (String(draft.category?.id || "") !== String(published.category?.id || "")) {
+    changes.push("Loại món");
+  }
+  if ((draft.difficulty || "") !== (published.difficulty || "")) changes.push("Độ khó");
+  if (
+    Number(draft.prepMinutes || 0) !== Number(published.prepMinutes || 0) ||
+    Number(draft.cookMinutes || 0) !== Number(published.cookMinutes || 0)
+  ) {
+    changes.push("Thời gian");
+  }
+  if (Number(draft.servings || 0) !== Number(published.servings || 0)) changes.push("Khẩu phần");
+  if (JSON.stringify(draft.ingredients || []) !== JSON.stringify(published.ingredients || [])) {
+    changes.push("Nguyên liệu");
+  }
+  if (JSON.stringify(draft.steps || []) !== JSON.stringify(published.steps || [])) {
+    changes.push("Các bước làm");
+  }
+  if (JSON.stringify(draft.tags || []) !== JSON.stringify(published.tags || [])) {
+    changes.push("Thẻ");
+  }
+  return changes;
+}
+
 export function AdminModerationPage() {
   const { session } = useAuth();
   const isAdmin = session?.user?.role === "admin";
@@ -152,7 +181,9 @@ export function AdminModerationPage() {
       );
       setActionMessage(
         updated.moderationStatus === "approved"
-          ? "Đã duyệt công khai công thức."
+          ? updated.isUpdate
+            ? "Đã duyệt cập nhật công thức và đặt lại sao, đánh giá về ban đầu."
+            : "Đã duyệt công khai công thức."
           : "Đã từ chối bản gửi duyệt và lưu lý do.",
       );
       setShowRejectBox(false);
@@ -294,6 +325,11 @@ export function AdminModerationPage() {
                           <span className={`ui-status ${item.moderationStatus}`}>
                             {STATUS_LABELS[item.moderationStatus] || item.moderationStatus}
                           </span>
+                          {item.hasPublished && item.moderationStatus !== "approved" && (
+                            <span className="mod-update-pill">
+                              Yêu cầu cập nhật (v{item.publishedVersion} → v{item.draftVersion})
+                            </span>
+                          )}
                           <span className={`ui-status ${item.visibility}`}>
                             {VISIBILITY_LABELS[item.visibility] || item.visibility}
                           </span>
@@ -373,12 +409,30 @@ export function AdminModerationPage() {
               </div>
             </div>
 
-            {detail.draft && detail.published && (
-              <StatusAlert tone="warn">
-                Công thức này đã có bản công khai. Duyệt bản nháp mới sẽ thay thế nội dung công
-                khai hiện tại.
-              </StatusAlert>
-            )}
+            {detail.draft && detail.published && (() => {
+              const changed = changedFieldsList(detail.draft, detail.published);
+              return (
+                <>
+                  <StatusAlert tone="warn">
+                    Đây là yêu cầu cập nhật cho món đã công khai (v{detail.publishedVersion}).
+                    Duyệt bản mới sẽ thay thế nội dung hiện tại, đặt lại điểm sao và xóa đánh giá/bình luận cũ về ban đầu
+                    (món đã lưu trong sổ tay Yêu thích và Thực đơn của người dùng vẫn giữ nguyên).
+                  </StatusAlert>
+                  <div className="mod-diff-box">
+                    <strong>Mục thay đổi so với bản công khai:</strong>{" "}
+                    {changed.length > 0 ? (
+                      <span className="mod-diff-tags">
+                        {changed.map((label) => (
+                          <span key={label} className="mod-diff-tag">{label}</span>
+                        ))}
+                      </span>
+                    ) : (
+                      <span>Chưa thấy khác biệt nội dung giữa hai phiên bản.</span>
+                    )}
+                  </div>
+                </>
+              );
+            })()}
 
             {detail.rejectReason && (
               <p className="mod-meta">
@@ -481,7 +535,11 @@ export function AdminModerationPage() {
                       disabled={actionBusy}
                       onClick={() => handleReview("approve")}
                     >
-                      {actionBusy ? "Đang xử lý…" : `Duyệt công khai (v${detail.draftVersion})`}
+                      {actionBusy
+                        ? "Đang xử lý…"
+                        : detail.published
+                          ? `Duyệt cập nhật (v${detail.draftVersion})`
+                          : `Duyệt công khai (v${detail.draftVersion})`}
                     </button>
                     <button
                       type="button"

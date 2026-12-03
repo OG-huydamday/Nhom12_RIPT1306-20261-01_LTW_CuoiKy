@@ -3,6 +3,7 @@ import { Router } from "express";
 import mongoose from "mongoose";
 import { Recipe, publicRecipeFilter } from "../../models/Recipe.js";
 import { Category } from "../../models/Category.js";
+import { User } from "../../models/User.js";
 import { foldText, normalizeText, escapeRegex } from "../../utils/text.js";
 import { DIFFICULTIES } from "./constants.js";
 export const discoveryRouter = Router();
@@ -38,7 +39,10 @@ discoveryRouter.get("/recipes/:id", async (req, res) => {
     ...publicRecipeFilter(),
     _id: req.params.id,
   })
-    .populate({ path: "published.category", model: Category, select: "name" })
+    .populate([
+      { path: "published.category", model: Category, select: "name" },
+      { path: "author", model: User, select: "name" },
+    ])
     .lean();
   if (!row)
     return res
@@ -58,6 +62,8 @@ discoveryRouter.get("/recipes/:id", async (req, res) => {
   } = row.published;
   res.json({
     id: row._id,
+    author: row.author ? { id: String(row.author._id), name: row.author.name } : null,
+    publishedVersion: row.publishedVersion ?? 1,
     ratingAverage: row.ratingAverage, ratingCount: row.ratingCount,
     title,
     summary,

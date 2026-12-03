@@ -329,6 +329,9 @@ export async function submitDraftForReview(recipeId, userId) {
   if (recipe.moderationStatus === 'pending') {
     throw makeError('CONFLICT', 'Công thức đang ở trạng thái chờ duyệt.', 409);
   }
+  if (recipe.published && !recipe.draft) {
+    throw makeError('INVALID_INPUT', 'Cần chỉnh sửa nội dung trước khi gửi cập nhật chờ duyệt.', 400);
+  }
 
   const draftObj = recipe.draft ? recipe.draft.toObject() : null;
   validateSubmissionReady(draftObj);

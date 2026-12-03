@@ -15,6 +15,7 @@ import {
   Plus,
   Users,
   CalendarPlus,
+  FileEdit,
   Utensils,
   UtensilsCrossed,
   ListChecks,
@@ -116,7 +117,7 @@ function Cards({ items, fav, showMatch = false }) {
               <img src={r.image} alt={r.title} loading="lazy" />
             ) : (
               <div className="recipe-thumb-placeholder" aria-hidden="true">
-                <span><UtensilsCrossed size={24} aria-hidden="true" /> Bếp Nhà</span>
+                <span><UtensilsCrossed size={24} aria-hidden="true" /> Hôm nay ăn gì</span>
                 <small>Chưa có ảnh</small>
               </div>
             )}
@@ -447,9 +448,13 @@ function formatScaledQuantity(quantity, ratio) {
 
 export function RecipePreview() {
   const { id } = useParams(),
+    { session } = useAuth(),
     recipe = useResource("/recipes/" + encodeURIComponent(id)),
     fav = useFavorites(),
     r = recipe.data;
+  const isOwner = Boolean(
+    session?.user?.id && r?.author?.id && String(session.user.id) === String(r.author.id),
+  );
   const [portions, setPortions] = useState(2);
   const [doneSteps, setDoneSteps] = useState([]);
 
@@ -516,6 +521,11 @@ export function RecipePreview() {
                   <CalendarPlus size={16} aria-hidden="true" /> Thêm vào thực đơn tuần
                 </Link>
                 <Save id={id} fav={fav} />
+                {isOwner && (
+                  <Link className="plan-action-btn" to={"/cong-thuc/" + encodeURIComponent(id) + "/sua"}>
+                    <FileEdit size={16} aria-hidden="true" /> Cập nhật công thức
+                  </Link>
+                )}
               </div>
               {fav.error && <p role="alert">{fav.error}</p>}
               {fav.list.error && fav.list.error.status !== 401 && (
@@ -527,7 +537,7 @@ export function RecipePreview() {
               <img className="rp-cover" src={r.image} alt={r.title} />
             ) : (
               <div className="recipe-thumb-placeholder rp-cover-empty" aria-hidden="true">
-                <span><UtensilsCrossed size={24} aria-hidden="true" /> Bếp Nhà</span>
+                <span><UtensilsCrossed size={24} aria-hidden="true" /> Hôm nay ăn gì</span>
                 <small>Chưa có ảnh</small>
               </div>
             )}

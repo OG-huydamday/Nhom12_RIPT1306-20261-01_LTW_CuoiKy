@@ -133,6 +133,7 @@ function RecipeEditor({ recipe }) {
 
   const recipeId = meta?.id ?? null;
   const status = meta?.moderationStatus;
+  const isPublishedUpdate = Boolean(meta?.published);
   const readOnly = status === "pending";
   const uploadingAny = Object.values(uploading).some(Boolean);
 
@@ -316,7 +317,13 @@ function RecipeEditor({ recipe }) {
       setBanner({ type: "error", text });
       return;
     }
-    navigate("/cong-thuc-cua-toi", { state: { notice: `Đã gửi “${recipeTitle(saved)}” chờ duyệt.` } });
+    navigate("/cong-thuc-cua-toi", {
+      state: {
+        notice: isPublishedUpdate
+          ? `Đã gửi cập nhật “${recipeTitle(saved)}” chờ quản trị viên duyệt.`
+          : `Đã gửi “${recipeTitle(saved)}” chờ duyệt.`,
+      },
+    });
   }
 
   function applySaved(saved) {
@@ -340,7 +347,9 @@ function RecipeEditor({ recipe }) {
     <section className="wrap section re-page">
       <Link className="mr-link" to="/cong-thuc-cua-toi">← Công thức của tôi</Link>
       <div className="re-titlebar">
-        <h1 className="mr-title">{recipeId ? "Sửa công thức" : "Viết món mới"}</h1>
+        <h1 className="mr-title">
+          {isPublishedUpdate ? "Cập nhật công thức đã duyệt" : recipeId ? "Sửa công thức" : "Viết món mới"}
+        </h1>
         {status && (
           <span className={`ui-status ${status}`}>
             {status === "approved" && <CheckCircle2 size={15} strokeWidth={2} aria-hidden="true" />}
@@ -355,17 +364,21 @@ function RecipeEditor({ recipe }) {
       {status === "rejected" && (
         <StatusAlert tone="error">
           <strong>Món này bị từ chối:</strong> {meta.rejectReason || "Quản trị viên chưa ghi lý do."} Sửa xong, bấm
-          “Gửi duyệt” để nộp lại.
+          {isPublishedUpdate ? " “Gửi cập nhật chờ duyệt” " : " “Gửi duyệt” "}để nộp lại.
         </StatusAlert>
       )}
       {readOnly && (
         <StatusAlert tone="info">
-          Món đang chờ quản trị viên duyệt nên chưa thể sửa. Bạn chỉ xem lại được nội dung đã gửi.
+          {isPublishedUpdate
+            ? "Bản cập nhật đang chờ quản trị viên duyệt nên chưa thể sửa tiếp. Bản công khai cũ vẫn giữ nguyên cho đến khi bản mới được duyệt."
+            : "Món đang chờ quản trị viên duyệt nên chưa thể sửa. Bạn chỉ xem lại được nội dung đã gửi."}
         </StatusAlert>
       )}
-      {meta?.published && !readOnly && (
-        <StatusAlert tone="info">
-          Món này đang công khai. Bản công khai giữ nguyên cho đến khi bản sửa của bạn được duyệt.
+      {isPublishedUpdate && !readOnly && (
+        <StatusAlert tone="warn">
+          Món này đã được duyệt công khai (v{meta.publishedVersion || 1}). Chỉnh sửa xong cần bấm
+          “Gửi cập nhật chờ duyệt” để quản trị viên phê duyệt trước khi áp dụng. Lưu ý: khi bản cập nhật
+          được duyệt, điểm sao và đánh giá cũ của món sẽ đặt lại về 0 (món đã lưu trong sổ tay của mọi người vẫn được giữ nguyên).
         </StatusAlert>
       )}
       {meta?.visibility === "hidden" && (
@@ -597,7 +610,13 @@ function RecipeEditor({ recipe }) {
               <button type="button" className="mr-btn primary" disabled={!!busy || uploadingAny}
                 onClick={() => persist("submit")}>
                 <Send size={15} aria-hidden="true" />
-                <span>{busy === "submit" ? "Đang gửi…" : "Gửi duyệt"}</span>
+                <span>
+                  {busy === "submit"
+                    ? "Đang gửi…"
+                    : isPublishedUpdate
+                      ? "Gửi cập nhật chờ duyệt"
+                      : "Gửi duyệt"}
+                </span>
               </button>
               <Link className="mr-btn" to="/cong-thuc-cua-toi">Hủy</Link>
               <p className="re-hint">

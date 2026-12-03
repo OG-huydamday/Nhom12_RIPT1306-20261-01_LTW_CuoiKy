@@ -148,7 +148,7 @@ export function RecipeCards({ items }) {
                       {recipe.image ? (
                         <img src={recipe.image} alt={recipe.title} loading="lazy" />
                       ) : (
-                        <div className="home-recipe-empty" aria-hidden="true">Bếp Nhà</div>
+                        <div className="home-recipe-empty" aria-hidden="true">Hôm nay ăn gì</div>
                       )}
                       {recipe.ratingCount > 0 && (
                         <span className="home-recipe-star-badge">
