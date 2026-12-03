@@ -21,8 +21,6 @@ import {
   Plus,
   Menu,
   ArrowRight,
-  Pause,
-  Play,
   Eye,
   EyeOff,
   Sunrise,
@@ -60,8 +58,8 @@ import "./style.css";
 function Brand() {
   return (
     <Link className="brand" to="/">
-      <img src={`${import.meta.env.BASE_URL}logo-so-tay-nia-la.png`} width="48" height="48" alt="" />
-      Sổ Tay Nấu Ăn
+      <img src={`${import.meta.env.BASE_URL}logo-hom-nay-an-gi.jpg`} width="48" height="48" alt="" />
+      Hôm nay ăn gì
     </Link>
   );
 }
@@ -77,6 +75,8 @@ function Shell() {
     { session, loading, logout } = useAuth();
   const [logoutError, setLogoutError] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
+  const [navCount, setNavCount] = useState(0);
+  const firstMountRef = useRef(true);
   async function endSession() {
     setLogoutError("");
     setLoggingOut(true);
@@ -89,14 +89,47 @@ function Shell() {
     }
   }
   useEffect(() => {
+    if (firstMountRef.current) {
+      firstMountRef.current = false;
+      return;
+    }
+    setNavCount((c) => c + 1);
+  }, [location.pathname]);
+  useEffect(() => {
     setOpen(false);
     const id = new URLSearchParams(location.search).get("muc");
-    if (id) document.getElementById(id)?.scrollIntoView();
-    else if (!location.search || location.pathname !== "/kham-pha") window.scrollTo(0, 0);
+    if (id) {
+      let highlightedEl = null;
+      let timerId = 0;
+      const frame = window.requestAnimationFrame(() => {
+        const target = document.getElementById(id);
+        if (!target) return;
+        highlightedEl = target;
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.classList.remove("is-scroll-target");
+        void target.offsetWidth;
+        target.classList.add("is-scroll-target");
+        timerId = window.setTimeout(() => {
+          target.classList.remove("is-scroll-target");
+        }, 1400);
+      });
+      return () => {
+        window.cancelAnimationFrame(frame);
+        if (timerId) window.clearTimeout(timerId);
+        if (highlightedEl) highlightedEl.classList.remove("is-scroll-target");
+      };
+    }
+    if (!location.search || location.pathname !== "/kham-pha") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    return undefined;
   }, [location]);
   return (
     <>
       <header>
+        {navCount > 0 && (
+          <div key={navCount} className="route-progress" aria-hidden="true" />
+        )}
         <div className="wrap bar">
           <Brand />
           <button
@@ -131,7 +164,9 @@ function Shell() {
         </div>
       </header>
       <main>
-        <Outlet />
+        <div key={location.pathname} className="page-transition">
+          <Outlet />
+        </div>
       </main>
       <footer>
         <div className="wrap foot-grid">
@@ -161,7 +196,7 @@ function Shell() {
           </div>
         </div>
         <div className="wrap foot-bottom">
-          <span>Bếp Nhà · Sổ tay công thức nấu ăn cộng đồng</span>
+          <span>Hôm nay ăn gì · Công thức nấu ăn gia đình</span>
           <span>Dữ liệu và ảnh món minh họa phục vụ trải nghiệm</span>
         </div>
       </footer>
@@ -192,24 +227,22 @@ const HERO_DISH_SETS = [
 
 function HeroDishShowcase() {
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(true);
 
   useEffect(() => {
-    if (!playing) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) {
         setIndex((current) => (current + 1) % HERO_DISH_SETS.length);
       }
     }, 4200);
     return () => window.clearInterval(timer);
-  }, [playing]);
+  }, [index]);
 
   const currentSet = HERO_DISH_SETS[index];
 
   return (
     <section
       id="loi-ich"
-      className={`hero-collage${playing ? " is-playing" : ""}`}
+      className="hero-collage is-playing"
       aria-label="Món ăn gợi ý chuyển động"
     >
       <div className="hero-collage-stage">
@@ -253,18 +286,6 @@ function HeroDishShowcase() {
       <div className="hero-collage-bar">
         <span className="hero-collage-caption">{currentSet.label}</span>
         <div className="hero-collage-controls">
-          <button
-            type="button"
-            className="hero-collage-toggle"
-            aria-label={playing ? "Tạm dừng chuyển món" : "Tiếp tục chuyển món"}
-            onClick={() => setPlaying((p) => !p)}
-          >
-            {playing ? (
-              <Pause size={18} strokeWidth={2} aria-hidden="true" />
-            ) : (
-              <Play size={18} strokeWidth={2} aria-hidden="true" />
-            )}
-          </button>
           {HERO_DISH_SETS.map((set, i) => (
             <button
               key={set.label}
@@ -272,10 +293,7 @@ function HeroDishShowcase() {
               className="hero-collage-dot"
               aria-label={`Xem bộ món: ${set.label}`}
               aria-pressed={i === index}
-              onClick={() => {
-                setIndex(i);
-                setPlaying(false);
-              }}
+              onClick={() => setIndex(i)}
             >
               <i />
             </button>
@@ -307,7 +325,7 @@ function Hero() {
       <div className="hero-copy">
         <div className="hero-eyebrow">
           <UtensilsCrossed size={16} strokeWidth={2} aria-hidden="true" />
-          <span>Sổ tay nấu ăn gia đình</span>
+          <span>Hôm nay ăn gì · Công thức gia đình</span>
         </div>
         <h1>
           Hôm nay,
