@@ -35,6 +35,22 @@
   --line: #dfd3c6;
   --input-border: #8a7266;
 
+  /* Alias ngữ nghĩa (Semantic tokens) */
+  --color-page: var(--cream);
+  --color-surface: var(--surface);
+  --color-surface-soft: var(--cream-soft);
+  --color-text: var(--ink);
+  --color-text-muted: var(--muted);
+  --color-primary: var(--mango);
+  --color-primary-hover: var(--mango-hover);
+  --color-primary-text: var(--ink);
+  --color-danger: var(--tomato);
+  --color-danger-dark: var(--tomato-dark);
+  --color-success: var(--leaf);
+  --color-info: var(--teal);
+  --color-border: var(--line);
+  --color-input-border: var(--input-border);
+
   /* Alias tương thích chung */
   --brand: var(--tomato);
   --brand-dark: var(--tomato-dark);

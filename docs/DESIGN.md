@@ -1,99 +1,59 @@
-# Thiết kế giao diện Bếp Nhà
+# Thiết kế giao diện — Hôm nay ăn gì
 
-## Hệ thiết kế đề xuất
+## Hệ thiết kế hiện hành (`apps/web/src/theme.css`)
 
-Giao diện lấy ảnh món ăn làm điểm nhấn, dùng nền kem và chữ xanh sẫm. Tên làm việc là **Bếp Nhà**. Nhóm có thể đổi tên trước khi dựng logo hoặc chụp hình thuyết trình.
+Giao diện lấy ảnh món ăn làm điểm nhấn trên nền kem ấm (`#FFF8EE`) và chữ nâu sẫm (`#2B1A12`). Thương hiệu hiển thị chính thức là **Hôm nay ăn gì** (tên workspace nội bộ ban đầu là `bep-nha`), dùng token màu thô và alias ngữ nghĩa (`--color-*`) trong [apps/web/src/theme.css](../apps/web/src/theme.css).
 
-| Hạng mục | Quyết định |
-| --- | --- |
-| Màu nền / bề mặt | `#F7F3E8` / `#FFFDF7` |
-| Chữ chính / phụ | `#233328` / `#4F6255` |
-| Nút chính | `#254C39` với chữ trắng |
-| Trạng thái nhấn / lỗi | Cam đất `#A84325`, đi cùng chữ hoặc biểu tượng |
-| Chữ | Be Vietnam Pro cho nội dung, Playfair Display cho tiêu đề lớn. Dùng system-ui và Georgia khi font chưa tải. Kiểm tra dấu tiếng Việt trước khi chốt. |
-| Khoảng cách | 4, 8, 12, 16, 24, 32, 48 px. Màn desktop giới hạn nội dung 1200 px. |
-| Thành phần | Thẻ bo 16 px, viền `#D8D4C5`, ảnh cover 4:3, nút cao tối thiểu 44 px. |
+| Hạng mục | Quy chuẩn đang áp dụng | Token CSS |
+| --- | --- | --- |
+| Nền / bề mặt | `#FFF8EE` / `#FFFFFF` (nhấn nhẹ `#F6ECE0`) | `--color-page`, `--color-surface`, `--color-surface-soft` |
+| Chữ chính / phụ | `#2B1A12` / `#6B5449` | `--color-text`, `--color-text-muted` |
+| Nút chính (CTA) | Vàng xoài `#FFB703` (hover `#ECA600`), chữ nâu `--ink` `#2B1A12` | `--color-primary`, `--color-primary-hover`, `--color-primary-text` |
+| Màu thương hiệu & Nhấn / Lỗi | Đỏ cà chua `#C8361D` (đậm `#A52813`) đi kèm biểu tượng & chữ | `--brand`, `--color-danger`, `--color-danger-dark` |
+| Màu trạng thái phụ | Xanh lá `#1F7A4D` (thành công / tủ lạnh), Xanh cổ vịt `#0F6E7A` (thông tin), Tím mọng `#8E2C6B` | `--color-success`, `--color-info`, `--berry` |
+| Viền & ô nhập | Viền khung `#DFD3C6`, viền ô nhập `#8A7266` | `--color-border`, `--color-input-border` |
+| Bo góc thành phần | Thẻ, nút, ô nhập: `6px`; huy hiệu / nhãn: `999px` | `--radius-card`, `--radius-btn`, `--radius-input`, `--radius-pill` |
+| Font chữ | Tiêu đề: `Baloo 2`; Nội dung: `Be Vietnam Pro` (fallback `system-ui`, `sans-serif`) | `--heading-font`, `--body-font` |
+| Bố cục & Khoảng cách | Khung chính `max-width: 1120px`, nút & mục chạm cao tối thiểu `44px`, ảnh món tỉ lệ `4:3` | `.wrap`, `--shadow-card` |
 
 ## Bản đồ màn hình
 
-| Đường dẫn | Thành phần chính | Phụ trách |
+| Đường dẫn | Thành phần chính | Phụ trách / Trạng thái |
 | --- | --- | --- |
-| `/` | Khám phá, nhập tên hoặc nguyên liệu, bộ lọc loại/thời gian/độ khó, lưới thẻ và phân trang | Phú giao diện, Duy Anh API |
-| `/cong-thuc/:id` | Ảnh, thời gian, độ khó, nguyên liệu, bước làm, đánh giá, lưu và thêm món vào tuần | Duy Anh nội dung món, Huy đánh giá, Phú yêu thích và thực đơn |
-| `/cong-thuc/moi` và `/cong-thuc/:id/sua` | Form ảnh, tên, loại, nguyên liệu và bước động, xem lỗi tại trường | Duy Anh |
-| `/cong-thuc-cua-toi` | Công thức của mình, trạng thái duyệt, mở chi tiết riêng, sửa và xóa | Duy Anh |
-| `/dang-nhap`, `/dang-ky` | Form tài khoản, quay lại trang trước sau xác thực | Huy xác thực, Phú form đăng nhập |
-| `/yeu-thich` | Các món đã lưu, hủy lưu, mở chi tiết | Phú |
-| `/thuc-don` | Bảng 7 ngày × 3 bữa, chọn món, chỉnh khẩu phần, đi chợ | Phú |
-| `/quan-tri` | Hàng đợi duyệt, kiểm tra chi tiết, bình luận, loại món và xếp hạng | Huy bình luận và xếp hạng, Duy Anh công thức và loại món, Phú bố cục |
+| `/` | Hero tìm tên món & cụm đĩa gợi ý, 6 ô danh mục, khối chọn nguyên liệu *Tủ lạnh còn gì?*, lưới công thức nổi bật 3×3 (lọc mùa/danh mục/yêu thích nhanh) và khối **Lập thực đơn cả tuần** 7 ngày | Đã triển khai |
+| `/kham-pha` | Tìm theo tên, nguyên liệu (debounce), loại món, thời gian tối đa, độ khó, phân trang và bộ lọc tủ lạnh | Đã triển khai |
+| `/cong-thuc/:id` | Ảnh bìa, tác giả, thời gian, độ khó, nhân khẩu phần `1–50`, đánh dấu bước nấu, lưu yêu thích, nút *Cập nhật công thức* (cho tác giả) và đánh giá `1–5` sao | Đã triển khai |
+| `/cong-thuc/moi` và `/cong-thuc/:id/sua` | Form ảnh, tên, mô tả, loại món, nguyên liệu & bước động, lưu nháp hoặc gửi duyệt; cập nhật món đã duyệt phải qua quản trị duyệt & reset đánh giá về 0 | Đã triển khai |
+| `/cong-thuc-cua-toi` | Hồ sơ cá nhân, thẻ lọc theo trạng thái (`Nháp`, `Chờ duyệt`, `Bị từ chối`, `Đã duyệt`), thao tác sửa/cập nhật/gửi duyệt/xóa | Đã triển khai |
+| `/dang-nhap`, `/dang-ky` | Form tài khoản cookie phiên + CSRF, quay lại trang trước sau xác thực | Đã triển khai |
+| `/yeu-thich` | Bộ sưu tập món đã lưu của tài khoản (giữ nguyên qua các lần cập nhật món), bỏ lưu, mở chi tiết | Đã triển khai |
+| `/thuc-don` | Lập thực đơn `7 ngày × 3 bữa` (Sáng, Trưa, Tối), bộ chọn món phân trang `<` `>`, chỉnh khẩu phần, tổng hợp danh sách đi chợ | Đã triển khai |
+| `/quan-tri/*` | Hàng đợi duyệt bài (badge yêu cầu cập nhật & mục thay đổi), duyệt/từ chối kèm lý do, ẩn/hiện món, quản lý loại món, kiểm duyệt bình luận | Đã triển khai |
 
-## Wireframe khám phá
-
-```text
-┌────────────────────────────────────────────────────────────┐
-│ Bếp Nhà          Khám phá   Thực đơn            Đăng nhập   │
-├────────────────────────────────────────────────────────────┤
-│ Hôm nay nấu gì?               │                            │
-│ [ Theo tên | Theo nguyên liệu ]│   Ảnh món ăn tại nhà       │
-│ [ VD: trứng, cà chua        ] │                            │
-├────────────────────────────────────────────────────────────┤
-│ [Loại món ▾]  [Tổng thời gian ▾]  [Độ khó ▾]  Xóa bộ lọc    │
-│ Công thức phù hợp                                12 kết quả│
-│ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐          │
-│ │ Ảnh       ♡  │ │ Ảnh       ♡  │ │ Ảnh       ♡  │          │
-│ │ Tên món      │ │ Tên món      │ │ Tên món      │          │
-│ │ 15 phút · Dễ │ │ 30 phút · Vừa│ │ 20 phút · Dễ │          │
-│ │ Khớp 2/2     │ │ Khớp 1/2     │ │ Khớp 1/2     │          │
-│ └──────────────┘ └──────────────┘ └──────────────┘          │
-└────────────────────────────────────────────────────────────┘
-```
-
-Đổi tab tìm kiếm trì hoãn gọi API bằng `useDebounce`. Xóa điều kiện hoặc thay bộ lọc đưa về trang 1. Với 0 kết quả, giữ nguyên từ khóa và cho xóa lọc ngay. Ẩn dòng số nguyên liệu khớp khi đang tìm theo tên.
-
-## Wireframe chi tiết và form
+## Quy ước khung trang chủ & màn hình chính
 
 ```text
-CHI TIẾT                          FORM ĐĂNG HOẶC SỬA
-┌─────────────────────────┐      ┌─────────────────────────┐
-│ Ảnh bìa                  │      │ Ảnh bìa [Chọn tệp]      │
-│ Tên món         [Lưu ♡]  │      │ Tên · Mô tả · Loại món  │
-│ Thời gian · Độ khó · ★   │      │ Thời gian · Khẩu phần   │
-│ [Thêm vào thực đơn]      │      │                         │
-├───────────┬─────────────┤      │ Nguyên liệu             │
-│ Nguyên    │ Các bước    │      │ [Tên][Lượng][Đơn vị][×] │
-│ liệu      │ 1. Nội dung │      │ [+ Thêm nguyên liệu]    │
-│           │    [Ảnh]    │      │                         │
-│ [-] 2 [+] │ 2. Nội dung │      │ Các bước                │
-├───────────┴─────────────┤      │ [Nội dung][Ảnh][Xóa]    │
-│ Đánh giá của cộng đồng   │      │ [+ Thêm bước]           │
-│ [1–5 sao] [Bình luận]    │      │        [Gửi duyệt]      │
-└─────────────────────────┘      └─────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────┐
+│ [Logo] Hôm nay ăn gì   Trang chủ  Khám phá  Thực đơn  ... [Đăng nhập]│
+├──────────────────────────────────────────────────────────────────────┤
+│ Hôm nay, nấu món gì?            │  [Đĩa món lớn]  [Đĩa phụ 1]        │
+│ [Tìm theo tên món] [Tìm món →]  │                 [Đĩa phụ 2]        │
+├──────────────────────────────────────────────────────────────────────┤
+│ Khám phá theo danh mục (6 thẻ pastel + ảnh tròn món đặc trưng)       │
+├──────────────────────────────────────────────────────────────────────┤
+│ Tủ lạnh còn gì? [+ Thịt gà] [+ Trứng gà] [+ Cà chua] ... [Tìm ngay]  │
+├──────────────────────────────────────────────────────────────────────┤
+│ Công thức gợi ý hôm nay (3×3 thẻ, lọc mùa, tim yêu thích nhanh)      │
+├──────────────────────────────────────────────────────────────────────┤
+│ Lập thực đơn cả tuần (chọn T2–CN, xem 3 bữa & tóm tắt đi chợ)        │
+└──────────────────────────────────────────────────────────────────────┘
 ```
 
-Chỉnh khẩu phần ngay chi tiết là phần cộng điểm. Phú dùng tỷ lệ khẩu phần trong từng ô thực đơn để tính đi chợ nhất quán. Với form, gán ID ổn định cho dòng thêm/bớt để giữ focus và kiểm tra quyền ở API khi nhấn lưu. Khi chờ duyệt, trang cá nhân hiển thị trạng thái «Chờ duyệt» kèm hành động xem lại.
+- Trang `Khám phá` giữ bộ lọc qua URL query (`?q=`, `?ingredients=`, `?category=`), dùng `useDebounce` (~350ms) và `AbortController`; khi không có kết quả vẫn giữ bộ lọc và cung cấp nút xóa lọc.
+- `Thực đơn tuần` tính danh sách đi chợ nhất quán từ khẩu phần từng ô bữa; khi tác giả cập nhật công thức đã công khai và được quản trị viên duyệt, công thức vẫn giữ nguyên ID trong `Yêu thích` và `Thực đơn tuần`, trong khi sao và bình luận được đặt lại về 0.
 
-## Wireframe thực đơn và admin
+## Điều kiện giao diện & kiểm thử responsive
 
-```text
-THỰC ĐƠN TUẦN                            QUẢN TRỊ
-┌───────────────────────────────┐        ┌──────────────────────────┐
-│ Thực đơn tuần      [Lưu]      │        │ [Duyệt] [Bình luận]      │
-│        T2 T3 T4 T5 T6 T7 CN  │        │ [Loại món] [Xếp hạng]    │
-│ Sáng   +  +  +  +  +  +  +   │        ├──────────────────────────┤
-│ Trưa   +  +  +  +  +  +  +   │        │ Món · Tác giả · Gửi lúc │
-│ Tối    +  +  +  +  +  +  +   │        │ [Xem chi tiết] [Duyệt]   │
-│                               │        │ [Chuyển sang ẩn]         │
-│ Danh sách đi chợ              │        └──────────────────────────┘
-│ □ Trứng              5 quả    │
-│ □ Cà chua            300 g    │
-└───────────────────────────────┘
-```
-
-Trên điện thoại, thực đơn hiển thị nhóm theo ngày, mỗi nhóm có ba hàng, cùng thứ tự với desktop. Popup chọn món có tìm kiếm, danh sách món phù hợp và nhập khẩu phần. Hiển thị trạng thái lỗi khi lưu, giữ thay đổi để thử lại. Admin xem đầy đủ công thức trước khi duyệt, yêu cầu xác nhận với hành động ẩn hoặc xóa.
-
-## Điều kiện giao diện chung
-
-- Kiểm tra riêng ở 360 px, 768 px và 1280 px. Lưới khám phá tương ứng 1, 2 và 3 cột. Chi tiết thu về một cột trên màn hình hẹp.
-- Dùng nhãn cho ô nhập, focus nhìn thấy được, hỗ trợ bàn phím, mô tả ảnh phù hợp và thông báo tải/xong/lỗi. Trạng thái duyệt đi cùng chữ.
-- Chuẩn bị ảnh mẫu có quyền sử dụng và lưu nguồn. Thử ảnh thiếu hoặc lỗi với placeholder có tỉ lệ đồng nhất.
-- Sau MVP, có thể thêm chế độ nấu theo bước với hẹn giờ và vùng in thực đơn riêng qua `@media print` để lưu PDF từ trình duyệt.
+- Kiểm thử ở `360 px` (mobile 1 cột, hamburger menu `.bar nav.open`, thanh trạng thái 2×2), `768 px` (tablet 1–2 cột, `.hero` 1 cột) và `1280 px` (desktop 3 cột).
+- Mọi nút và control tương tác đạt tối thiểu `44×44 px`, tương phản chữ/nền `>= 4.5:1`, văn bản dài dùng `overflow-wrap: anywhere`, hỗ trợ `@media (prefers-reduced-motion: reduce)`.
+- Kiểm thử tự động giao diện chạy qua `npm test` (`Vitest` + `@testing-library/react` trong `apps/web/test/`).
