@@ -3,8 +3,10 @@ import jwt from 'jsonwebtoken';
 import { config } from '../../config.js';
 
 export function readSession(req) {
-  const cookie = req.headers.cookie?.split(';').map(value => value.trim())
-    .find(value => value.startsWith('session='));
+  const cookie = req.headers.cookie
+    ?.split(';')
+    .map((value) => value.trim())
+    .find((value) => value.startsWith('session='));
   if (!cookie) return null;
   try {
     return jwt.verify(cookie.slice('session='.length), config.jwtSecret, { algorithms: ['HS256'] });

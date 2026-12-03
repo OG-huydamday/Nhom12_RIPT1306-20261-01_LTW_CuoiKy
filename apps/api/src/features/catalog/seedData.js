@@ -24,8 +24,11 @@ const eggTomato = {
   difficulty: 'Dễ',
   servings: 2,
   ingredients: [
-    ing('Trứng', 2, 'quả'), ing('Cà chua', 2, 'quả'), ing('Hành lá', 1, 'nhánh'),
-    ing('Dầu ăn', 1, 'muỗng canh'), toTaste('Muối'),
+    ing('Trứng', 2, 'quả'),
+    ing('Cà chua', 2, 'quả'),
+    ing('Hành lá', 1, 'nhánh'),
+    ing('Dầu ăn', 1, 'muỗng canh'),
+    toTaste('Muối'),
   ],
   steps: steps(
     'Đánh trứng với chút muối, thái cà chua thành miếng vừa ăn.',
@@ -45,7 +48,10 @@ const waterSpinach = {
   difficulty: 'Dễ',
   servings: 2,
   ingredients: [
-    ing('Rau muống', 300, 'g'), ing('Tỏi', 3, 'tép'), ing('Dầu ăn', 1, 'muỗng canh'), toTaste('Muối'),
+    ing('Rau muống', 300, 'g'),
+    ing('Tỏi', 3, 'tép'),
+    ing('Dầu ăn', 1, 'muỗng canh'),
+    toTaste('Muối'),
   ],
   steps: steps(
     'Nhặt rau muống, rửa sạch và để ráo nước. Băm nhỏ tỏi.',
@@ -65,8 +71,12 @@ const fishSoup = {
   difficulty: 'Vừa',
   servings: 4,
   ingredients: [
-    ing('Cá lóc', 400, 'g'), ing('Cà chua', 2, 'quả'), ing('Dứa', 100, 'g'),
-    ing('Me', 1, 'muỗng canh'), ing('Nước', 1, 'l'), toTaste('Muối'),
+    ing('Cá lóc', 400, 'g'),
+    ing('Cà chua', 2, 'quả'),
+    ing('Dứa', 100, 'g'),
+    ing('Me', 1, 'muỗng canh'),
+    ing('Nước', 1, 'l'),
+    toTaste('Muối'),
   ],
   steps: steps(
     'Làm sạch cá, cắt khúc và ướp với chút muối.',
@@ -104,8 +114,11 @@ export const seedRecipes = [
       difficulty: 'Dễ',
       servings: 3,
       ingredients: [
-        ing('Bí đỏ', 300, 'g'), ing('Thịt heo bằm', 150, 'g'), ing('Hành tím', 1, 'củ'),
-        ing('Nước', 800, 'ml'), ing('Hạt nêm', 1, 'muỗng cà phê'),
+        ing('Bí đỏ', 300, 'g'),
+        ing('Thịt heo bằm', 150, 'g'),
+        ing('Hành tím', 1, 'củ'),
+        ing('Nước', 800, 'ml'),
+        ing('Hạt nêm', 1, 'muỗng cà phê'),
       ],
       steps: steps(
         'Gọt vỏ bí đỏ, cắt miếng vừa ăn. Băm nhỏ hành tím.',
@@ -130,8 +143,12 @@ export const seedRecipes = [
       difficulty: 'Vừa',
       servings: 4,
       ingredients: [
-        ing('Thịt gà', 500, 'g'), ing('Gừng', 30, 'g'), ing('Hành tím', 2, 'củ'),
-        ing('Nước mắm', 2, 'muỗng canh'), ing('Đường', 1, 'muỗng canh'), toTaste('Tiêu'),
+        ing('Thịt gà', 500, 'g'),
+        ing('Gừng', 30, 'g'),
+        ing('Hành tím', 2, 'củ'),
+        ing('Nước mắm', 2, 'muỗng canh'),
+        ing('Đường', 1, 'muỗng canh'),
+        toTaste('Tiêu'),
       ],
       steps: steps(
         'Chặt gà thành miếng, ướp với nước mắm, đường và hành tím băm trong 15 phút.',
@@ -156,8 +173,11 @@ export const seedRecipes = [
       difficulty: 'Dễ',
       servings: 2,
       ingredients: [
-        ing('Đậu hũ', 2, 'miếng'), ing('Cà chua', 2, 'quả'), ing('Hành lá', 1, 'nhánh'),
-        ing('Nước tương', 1, 'muỗng canh'), ing('Dầu ăn', 1, 'muỗng canh'),
+        ing('Đậu hũ', 2, 'miếng'),
+        ing('Cà chua', 2, 'quả'),
+        ing('Hành lá', 1, 'nhánh'),
+        ing('Nước tương', 1, 'muỗng canh'),
+        ing('Dầu ăn', 1, 'muỗng canh'),
       ],
       steps: steps(
         'Cắt đậu hũ miếng vuông, chiên vàng các mặt.',
@@ -181,7 +201,9 @@ export const seedRecipes = [
       difficulty: 'Vừa',
       servings: 4,
       ingredients: [
-        ing('Chuối', 4, 'quả'), ing('Nước cốt dừa', 200, 'ml'), ing('Đường', 3, 'muỗng canh'),
+        ing('Chuối', 4, 'quả'),
+        ing('Nước cốt dừa', 200, 'ml'),
+        ing('Đường', 3, 'muỗng canh'),
         ing('Muối', 1, 'muỗng cà phê'),
       ],
       steps: steps(
@@ -207,9 +229,14 @@ export const seedRecipes = [
       difficulty: 'Vừa',
       servings: 2,
       ingredients: [
-        ing('Thịt vai heo', 300, 'g'), ing('Bún tươi', 350, 'g'), ing('Sả', 2, 'nhánh'),
-        ing('Dưa leo', 1, 'quả'), ing('Nước mắm', 2, 'muỗng canh'), ing('Đường', 1, 'muỗng canh'),
-        ing('Chanh', 1, 'quả'), ing('Dầu ăn', 1, 'muỗng canh'),
+        ing('Thịt vai heo', 300, 'g'),
+        ing('Bún tươi', 350, 'g'),
+        ing('Sả', 2, 'nhánh'),
+        ing('Dưa leo', 1, 'quả'),
+        ing('Nước mắm', 2, 'muỗng canh'),
+        ing('Đường', 1, 'muỗng canh'),
+        ing('Chanh', 1, 'quả'),
+        ing('Dầu ăn', 1, 'muỗng canh'),
       ],
       steps: steps(
         'Thái mỏng thịt ngang thớ. Băm sả, trộn với thịt, một nửa nước mắm, một nửa đường và dầu rồi ướp 20 phút.',
@@ -235,9 +262,14 @@ export const seedRecipes = [
       difficulty: 'Vừa',
       servings: 2,
       ingredients: [
-        ing('Bánh phở tươi', 350, 'g'), ing('Thịt bò thái mỏng', 180, 'g'), ing('Nước dùng bò', 1, 'l'),
-        ing('Gừng', 20, 'g'), ing('Hành tây', 0.5, 'củ'), toTaste('Hoa hồi'),
-        ing('Nước mắm', 1, 'muỗng canh'), ing('Hành lá', 2, 'nhánh'),
+        ing('Bánh phở tươi', 350, 'g'),
+        ing('Thịt bò thái mỏng', 180, 'g'),
+        ing('Nước dùng bò', 1, 'l'),
+        ing('Gừng', 20, 'g'),
+        ing('Hành tây', 0.5, 'củ'),
+        toTaste('Hoa hồi'),
+        ing('Nước mắm', 1, 'muỗng canh'),
+        ing('Hành lá', 2, 'nhánh'),
       ],
       steps: steps(
         'Áp mặt cắt hành tây và gừng lên chảo khô cho thơm, rang nhanh hoa hồi khoảng 30 giây.',
@@ -254,7 +286,8 @@ export const seedRecipes = [
     publishedVersion: 1,
     published: {
       title: 'Salad rau củ giòn mát',
-      summary: 'Đĩa rau củ tươi nhiều màu kết hợp sốt dầu ô liu chanh nhẹ nhàng cho bữa trưa thanh đạm.',
+      summary:
+        'Đĩa rau củ tươi nhiều màu kết hợp sốt dầu ô liu chanh nhẹ nhàng cho bữa trưa thanh đạm.',
       image: '/salad.jpg',
       categorySlug: 'mon-chay',
       prepMinutes: 10,
@@ -262,8 +295,12 @@ export const seedRecipes = [
       difficulty: 'Dễ',
       servings: 2,
       ingredients: [
-        ing('Xà lách', 150, 'g'), ing('Cà chua bi', 100, 'g'), ing('Dưa leo', 1, 'quả'),
-        ing('Bơ sáp', 0.5, 'quả'), ing('Dầu ô liu', 1, 'muỗng canh'), ing('Chanh', 0.5, 'quả'),
+        ing('Xà lách', 150, 'g'),
+        ing('Cà chua bi', 100, 'g'),
+        ing('Dưa leo', 1, 'quả'),
+        ing('Bơ sáp', 0.5, 'quả'),
+        ing('Dầu ô liu', 1, 'muỗng canh'),
+        ing('Chanh', 0.5, 'quả'),
         toTaste('Muối'),
       ],
       steps: steps(
@@ -289,7 +326,9 @@ export const seedRecipes = [
       difficulty: 'Dễ',
       servings: 2,
       ingredients: [
-        ing('Xoài chín', 250, 'g'), ing('Cam', 2, 'quả'), ing('Sữa chua không đường', 100, 'g'),
+        ing('Xoài chín', 250, 'g'),
+        ing('Cam', 2, 'quả'),
+        ing('Sữa chua không đường', 100, 'g'),
         ing('Đá viên', 60, 'g'),
       ],
       steps: steps(
@@ -314,7 +353,9 @@ export const seedRecipes = [
       difficulty: 'Vừa',
       servings: 4,
       ingredients: [
-        ing('Kem tươi', 300, 'ml'), ing('Lòng đỏ trứng', 3, 'quả'), ing('Đường', 55, 'g'),
+        ing('Kem tươi', 300, 'ml'),
+        ing('Lòng đỏ trứng', 3, 'quả'),
+        ing('Đường', 55, 'g'),
         ing('Vani', 0.5, 'muỗng cà phê'),
       ],
       steps: steps(
@@ -332,7 +373,8 @@ export const seedRecipes = [
     publishedVersion: 1,
     published: {
       title: 'Thịt kho trứng tàu',
-      summary: 'Thịt ba chỉ mềm béo thấm nước dừa, trứng vịt đậm màu cánh gián cho bữa cơm gia đình.',
+      summary:
+        'Thịt ba chỉ mềm béo thấm nước dừa, trứng vịt đậm màu cánh gián cho bữa cơm gia đình.',
       image: '/images/thit-kho-trung.jpg',
       categorySlug: 'mon-chinh',
       prepMinutes: 20,
@@ -513,8 +555,11 @@ export const seedRecipes = [
       difficulty: 'Dễ',
       servings: 2,
       ingredients: [
-        ing('Cơm nguội', 2, 'chén'), ing('Trứng', 2, 'quả'), ing('Hành lá', 1, 'nhánh'),
-        ing('Dầu ăn', 1, 'muỗng canh'), ing('Nước tương', 1, 'muỗng cà phê'),
+        ing('Cơm nguội', 2, 'chén'),
+        ing('Trứng', 2, 'quả'),
+        ing('Hành lá', 1, 'nhánh'),
+        ing('Dầu ăn', 1, 'muỗng canh'),
+        ing('Nước tương', 1, 'muỗng cà phê'),
       ],
       steps: steps(
         'Đánh trứng, phi hành, chiên trứng vừa chín.',
@@ -557,9 +602,15 @@ export const seedRecipes = [
       difficulty: 'Dễ',
       servings: 2,
       ingredients: [
-        ing('Nấm rơm', 250, 'g'), ing('Sả', 2, 'nhánh'), ing('Ớt', 1, 'quả'), ing('Dầu ăn', 1, 'muỗng canh'),
+        ing('Nấm rơm', 250, 'g'),
+        ing('Sả', 2, 'nhánh'),
+        ing('Ớt', 1, 'quả'),
+        ing('Dầu ăn', 1, 'muỗng canh'),
       ],
-      steps: steps('Rửa nấm, cắt đôi. Băm sả và ớt.', 'Phi thơm sả ớt, cho nấm vào xào đến khi chín.'),
+      steps: steps(
+        'Rửa nấm, cắt đôi. Băm sả và ớt.',
+        'Phi thơm sả ớt, cho nấm vào xào đến khi chín.',
+      ),
       tags: ['chay', 'nấm'],
     },
   },

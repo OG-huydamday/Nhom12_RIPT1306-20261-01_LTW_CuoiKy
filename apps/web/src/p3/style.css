@@ -141,7 +141,10 @@ nav a {
   font-size: 15px;
   font-weight: 600;
   color: var(--ink);
-  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 nav a:hover {
@@ -160,7 +163,9 @@ nav a.active {
 .foot-col a {
   font-size: 15px;
   color: var(--ink);
-  transition: color 0.16s ease, transform 0.16s ease;
+  transition:
+    color 0.16s ease,
+    transform 0.16s ease;
 }
 
 .back:hover,
@@ -198,8 +203,15 @@ nav a.active {
   background-color: var(--tomato);
   background-image:
     radial-gradient(color-mix(in srgb, var(--cream) 10%, transparent) 1px, transparent 1px),
-    linear-gradient(135deg, var(--tomato) 0%, color-mix(in srgb, var(--tomato) 58%, var(--tomato-dark)) 55%, var(--tomato-dark) 100%);
-  background-size: 24px 24px, 100% 100%;
+    linear-gradient(
+      135deg,
+      var(--tomato) 0%,
+      color-mix(in srgb, var(--tomato) 58%, var(--tomato-dark)) 55%,
+      var(--tomato-dark) 100%
+    );
+  background-size:
+    24px 24px,
+    100% 100%;
   border-bottom: 3px solid var(--mango);
   color: var(--surface);
   padding-inline: max(24px, calc((100% - 1040px) / 2));
@@ -296,7 +308,9 @@ nav a.active {
   color: var(--surface);
   font-size: 14px;
   font-weight: 600;
-  transition: background-color 0.16s ease, color 0.16s ease;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
 }
 
 .hero-quick-tags a:hover {
@@ -329,7 +343,9 @@ nav a.active {
   opacity: 0;
   pointer-events: none;
   transform: scale(0.96);
-  transition: opacity 650ms ease, transform 650ms ease;
+  transition:
+    opacity 650ms ease,
+    transform 650ms ease;
 }
 
 .hero-collage-group[aria-hidden="false"] {
@@ -346,7 +362,9 @@ nav a.active {
   overflow: hidden;
   background: var(--cream);
   box-shadow: var(--shadow-card);
-  transition: transform 280ms ease, box-shadow 280ms ease;
+  transition:
+    transform 280ms ease,
+    box-shadow 280ms ease;
 }
 
 .hero-plate:hover,
@@ -436,7 +454,8 @@ nav a.active {
 }
 
 @keyframes heroPlateFloat {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0);
   }
   50% {
@@ -488,7 +507,9 @@ nav a.active {
   height: 4px;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.45);
-  transition: width 220ms ease, background-color 220ms ease;
+  transition:
+    width 220ms ease,
+    background-color 220ms ease;
 }
 
 .hero-collage-dot[aria-pressed="true"] i {
@@ -572,14 +593,26 @@ em {
   box-shadow: var(--shadow-sm);
   border: 1px solid var(--line);
   min-width: 0;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.cat-tile[data-tone="teal"] { --tile-tint: var(--pastel-teal); }
-.cat-tile[data-tone="leaf"] { --tile-tint: var(--pastel-leaf); }
-.cat-tile[data-tone="tomato"] { --tile-tint: var(--pastel-tomato); }
-.cat-tile[data-tone="mango"] { --tile-tint: var(--pastel-mango); }
-.cat-tile[data-tone="berry"] { --tile-tint: var(--pastel-berry); }
+.cat-tile[data-tone="teal"] {
+  --tile-tint: var(--pastel-teal);
+}
+.cat-tile[data-tone="leaf"] {
+  --tile-tint: var(--pastel-leaf);
+}
+.cat-tile[data-tone="tomato"] {
+  --tile-tint: var(--pastel-tomato);
+}
+.cat-tile[data-tone="mango"] {
+  --tile-tint: var(--pastel-mango);
+}
+.cat-tile[data-tone="berry"] {
+  --tile-tint: var(--pastel-berry);
+}
 
 .cat-tile:hover {
   transform: translateY(-2px);
@@ -607,11 +640,26 @@ em {
   flex: none;
 }
 
-.cat-tile[data-tone="teal"] .cat-tile-badge { background: var(--teal); color: var(--surface); }
-.cat-tile[data-tone="leaf"] .cat-tile-badge { background: var(--leaf); color: var(--surface); }
-.cat-tile[data-tone="tomato"] .cat-tile-badge { background: var(--tomato); color: var(--surface); }
-.cat-tile[data-tone="mango"] .cat-tile-badge { background: var(--mango); color: var(--ink); }
-.cat-tile[data-tone="berry"] .cat-tile-badge { background: var(--berry); color: var(--surface); }
+.cat-tile[data-tone="teal"] .cat-tile-badge {
+  background: var(--teal);
+  color: var(--surface);
+}
+.cat-tile[data-tone="leaf"] .cat-tile-badge {
+  background: var(--leaf);
+  color: var(--surface);
+}
+.cat-tile[data-tone="tomato"] .cat-tile-badge {
+  background: var(--tomato);
+  color: var(--surface);
+}
+.cat-tile[data-tone="mango"] .cat-tile-badge {
+  background: var(--mango);
+  color: var(--ink);
+}
+.cat-tile[data-tone="berry"] .cat-tile-badge {
+  background: var(--berry);
+  color: var(--surface);
+}
 
 .cat-tile-text {
   display: grid;
@@ -658,7 +706,9 @@ em {
   object-fit: cover;
   opacity: 0;
   transform: scale(1.06);
-  transition: opacity 850ms ease-in-out, transform 0.35s ease;
+  transition:
+    opacity 850ms ease-in-out,
+    transform 0.35s ease;
 }
 
 .cat-tile-dish img.is-active {
@@ -757,7 +807,10 @@ em {
   color: var(--surface);
   font-size: 15px;
   font-weight: 600;
-  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease;
 }
 
 .fridge-chip:hover {
@@ -791,7 +844,10 @@ em {
   font-weight: 600;
   font-size: 15px;
   color: var(--ink);
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .tabs button:hover {
@@ -890,7 +946,9 @@ em {
   border: 1px solid var(--line);
   overflow: hidden;
   min-width: 0;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .home-recipe-card:hover {
@@ -953,7 +1011,9 @@ em {
   display: grid;
   place-items: center;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.15s ease, color 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    color 0.15s ease;
 }
 
 .home-fav-circle:hover:not(:disabled) {

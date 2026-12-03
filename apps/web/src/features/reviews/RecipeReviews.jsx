@@ -6,9 +6,7 @@ import { EmptyState, ErrorBanner, LoadingState, StatusAlert } from "../../shared
 import "./reviews.css";
 
 function getCsrfToken() {
-  const match = document.cookie
-    .split("; ")
-    .find((entry) => entry.startsWith("csrf="));
+  const match = document.cookie.split("; ").find((entry) => entry.startsWith("csrf="));
   return match ? match.slice("csrf=".length) : "";
 }
 
@@ -94,18 +92,15 @@ export function RecipeReviews({ recipeId, initialAverage = 0, initialCount = 0 }
 
     setSubmitting(true);
     try {
-      const res = await globalThis.fetch(
-        `/api/recipes/${encodeURIComponent(recipeId)}/reviews`,
-        {
-          method: "POST",
-          credentials: "same-origin",
-          headers: {
-            "Content-Type": "application/json",
-            "X-CSRF-Token": getCsrfToken(),
-          },
-          body: JSON.stringify({ stars, comment: trimmed }),
+      const res = await globalThis.fetch(`/api/recipes/${encodeURIComponent(recipeId)}/reviews`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": getCsrfToken(),
         },
-      );
+        body: JSON.stringify({ stars, comment: trimmed }),
+      });
       const data = await res.json().catch(() => null);
       if (res.status === 401) {
         navigate("/dang-nhap", {
@@ -189,10 +184,7 @@ export function RecipeReviews({ recipeId, initialAverage = 0, initialCount = 0 }
         ) : (
           <p className="review-login-prompt">
             Bạn cần{" "}
-            <Link
-              to="/dang-nhap"
-              state={{ returnTo: location.pathname + location.search }}
-            >
+            <Link to="/dang-nhap" state={{ returnTo: location.pathname + location.search }}>
               đăng nhập
             </Link>{" "}
             để gửi sao và bình luận cho món ăn này.
@@ -201,9 +193,7 @@ export function RecipeReviews({ recipeId, initialAverage = 0, initialCount = 0 }
 
       {loading && <LoadingState text="Đang tải bình luận…" />}
       {loadError && (
-        <ErrorBanner onRetry={() => setReloadTick((n) => n + 1)}>
-          {loadError}
-        </ErrorBanner>
+        <ErrorBanner onRetry={() => setReloadTick((n) => n + 1)}>{loadError}</ErrorBanner>
       )}
 
       {!loading && !loadError && items.length === 0 && (
@@ -237,11 +227,7 @@ export function RecipeReviews({ recipeId, initialAverage = 0, initialCount = 0 }
 
           {(page > 1 || total > page * 10) && (
             <div className="review-pager">
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => p - 1)}
-              >
+              <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
                 ← Trước
               </button>
               <span>Trang {page}</span>

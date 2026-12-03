@@ -1,39 +1,39 @@
 :root {
   /* 1. Biến màu chuẩn */
-  --tomato: #C8361D;
-  --mango: #FFB703;
-  --leaf: #1F7A4D;
-  --teal: #0F6E7A;
-  --berry: #8E2C6B;
-  --cream: #FFF8EE;
-  --surface: #FFFFFF;
-  --ink: #2B1A12;
-  --muted: #6B5449;
+  --tomato: #c8361d;
+  --mango: #ffb703;
+  --leaf: #1f7a4d;
+  --teal: #0f6e7a;
+  --berry: #8e2c6b;
+  --cream: #fff8ee;
+  --surface: #ffffff;
+  --ink: #2b1a12;
+  --muted: #6b5449;
 
   /* Biến dẫn xuất giữ đúng bảng màu & tương phản >= 4.5:1 */
-  --tomato-dark: #A52813;
-  --tomato-soft: #FDECE8;
-  --tomato-border: #E5988B;
-  --mango-hover: #ECA600;
-  --mango-soft: #FFF1CC;
-  --mango-border: #E0A81E;
-  --leaf-dark: #175C3A;
-  --leaf-soft: #E5F3EC;
-  --leaf-border: #9CCCB3;
-  --teal-dark: #0A535C;
-  --teal-soft: #E6F4F6;
-  --teal-border: #8EC7CF;
+  --tomato-dark: #a52813;
+  --tomato-soft: #fdece8;
+  --tomato-border: #e5988b;
+  --mango-hover: #eca600;
+  --mango-soft: #fff1cc;
+  --mango-border: #e0a81e;
+  --leaf-dark: #175c3a;
+  --leaf-soft: #e5f3ec;
+  --leaf-border: #9cccb3;
+  --teal-dark: #0a535c;
+  --teal-soft: #e6f4f6;
+  --teal-border: #8ec7cf;
   --berry-hover: #732156;
-  --berry-soft: #F6E6F0;
-  --cream-soft: #F6ECE0;
-  --neutral-soft: #EAE3DC;
-  --pastel-teal: #DCF0F4;
-  --pastel-leaf: #DCF2E5;
-  --pastel-tomato: #FDE4DE;
-  --pastel-mango: #FFF0C2;
-  --pastel-berry: #F6E2EF;
-  --line: #DFD3C6;
-  --input-border: #8A7266;
+  --berry-soft: #f6e6f0;
+  --cream-soft: #f6ece0;
+  --neutral-soft: #eae3dc;
+  --pastel-teal: #dcf0f4;
+  --pastel-leaf: #dcf2e5;
+  --pastel-tomato: #fde4de;
+  --pastel-mango: #fff0c2;
+  --pastel-berry: #f6e2ef;
+  --line: #dfd3c6;
+  --input-border: #8a7266;
 
   /* Alias tương thích chung */
   --brand: var(--tomato);
@@ -49,7 +49,8 @@
   --surface-soft: var(--cream-soft);
 
   /* Typography */
-  --heading-font: "Baloo 2", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --heading-font:
+    "Baloo 2", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --body-font: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   /* Shape & Shadow */
@@ -194,7 +195,10 @@ textarea:focus-visible {
   font-weight: 700;
   line-height: 1.25;
   text-decoration: none;
-  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.12s ease;
 }
 
 .smallbtn,
@@ -264,7 +268,9 @@ textarea:focus-visible {
 
 /* Ô nhập dùng chung: cao 46px, bo 6px, viền #8A7266, căn giữa dọc chuẩn */
 .ui-input,
-input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not(.raw-input),
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not(
+    .raw-input
+  ),
 select:not(.raw-select) {
   height: 46px;
   min-height: 46px;

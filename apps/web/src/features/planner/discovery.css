@@ -49,7 +49,10 @@
   gap: 6px;
 }
 
-.discovery button:not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-danger):not(.btn-berry):hover:not(:disabled) {
+.discovery
+  button:not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-danger):not(.btn-berry):hover:not(
+    :disabled
+  ) {
   background: var(--cream-soft);
   border-color: var(--ink);
 }
@@ -101,7 +104,9 @@
   max-width: 100%;
   display: flex;
   flex-direction: column;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .discover-card:hover {

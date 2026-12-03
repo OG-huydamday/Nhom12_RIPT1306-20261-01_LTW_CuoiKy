@@ -1,10 +1,22 @@
-
 export const DIFFICULTIES = ["Dễ", "Vừa", "Khó"];
 
 export const UNITS = [
-  "g", "kg", "ml", "l",
-  "quả", "củ", "miếng", "lát", "nhánh", "tép", "bó", "gói", "lon",
-  "muỗng cà phê", "muỗng canh", "chén",
+  "g",
+  "kg",
+  "ml",
+  "l",
+  "quả",
+  "củ",
+  "miếng",
+  "lát",
+  "nhánh",
+  "tép",
+  "bó",
+  "gói",
+  "lon",
+  "muỗng cà phê",
+  "muỗng canh",
+  "chén",
 ];
 
 export const LIMITS = { title: 120, summary: 320, ingredientName: 80, note: 120, stepText: 1000 };
@@ -54,7 +66,12 @@ let rowCounter = 0;
 const nextRowId = () => `r${++rowCounter}`;
 
 export const emptyIngredient = () => ({
-  id: nextRowId(), name: "", quantityType: "exact", quantity: "", unit: "", note: "",
+  id: nextRowId(),
+  name: "",
+  quantityType: "exact",
+  quantity: "",
+  unit: "",
+  note: "",
 });
 export const emptyStep = () => ({ id: nextRowId(), text: "", timerMinutes: "", image: null });
 
@@ -62,8 +79,15 @@ const numberText = (value) => (value === undefined || value === null ? "" : Stri
 
 export function emptyForm() {
   return {
-    title: "", summary: "", image: null, category: "",
-    prepMinutes: "", cookMinutes: "", difficulty: "", servings: "", tags: "",
+    title: "",
+    summary: "",
+    image: null,
+    category: "",
+    prepMinutes: "",
+    cookMinutes: "",
+    difficulty: "",
+    servings: "",
+    tags: "",
     ingredients: [emptyIngredient()],
     steps: [emptyStep()],
   };
@@ -109,7 +133,8 @@ const isBlankStep = (row) => {
   return !row.text.trim() && !row.image && (timer === "" || Number(timer) === 0);
 };
 
-export const filledIngredients = (form) => form.ingredients.filter((row) => !isBlankIngredient(row));
+export const filledIngredients = (form) =>
+  form.ingredients.filter((row) => !isBlankIngredient(row));
 export const filledSteps = (form) => form.steps.filter((row) => !isBlankStep(row));
 
 const decimalOf = (text) => Number(text.trim().replace(",", "."));
@@ -128,7 +153,8 @@ export function validateForm(form, { forSubmit }) {
 
   const summary = form.summary.trim();
   if (forSubmit && !summary) errors[ids.summary] = "Vui lòng nhập mô tả ngắn.";
-  else if (summary.length > LIMITS.summary) errors[ids.summary] = `Mô tả tối đa ${LIMITS.summary} ký tự.`;
+  else if (summary.length > LIMITS.summary)
+    errors[ids.summary] = `Mô tả tối đa ${LIMITS.summary} ký tự.`;
 
   if (forSubmit && !form.category) errors[ids.category] = "Vui lòng chọn loại món.";
 
@@ -200,7 +226,14 @@ export function buildPayload(form) {
     summary: form.summary.trim(),
     image: form.image || null,
     category: form.category || null,
-    tags: [...new Set(form.tags.split(",").map((tag) => tag.trim().toLowerCase()).filter(Boolean))],
+    tags: [
+      ...new Set(
+        form.tags
+          .split(",")
+          .map((tag) => tag.trim().toLowerCase())
+          .filter(Boolean),
+      ),
+    ],
     ingredients: filledIngredients(form).map((row) => {
       const item = { name: row.name.trim(), quantityType: row.quantityType };
       if (row.quantityType === "exact") {
@@ -236,7 +269,10 @@ export function formatDateTime(value) {
 export function friendlySubmitError(message) {
   const match = /^Thiếu thông tin bắt buộc.*: ([^:]+)\.$/.exec(message || "");
   if (match) {
-    const labels = match[1].split(",").map((key) => FIELD_LABELS[key.trim()]).filter(Boolean);
+    const labels = match[1]
+      .split(",")
+      .map((key) => FIELD_LABELS[key.trim()])
+      .filter(Boolean);
     if (labels.length) return `Chưa gửi duyệt được, còn thiếu: ${labels.join(", ")}.`;
   }
   return message || "Chưa gửi duyệt được. Vui lòng thử lại.";

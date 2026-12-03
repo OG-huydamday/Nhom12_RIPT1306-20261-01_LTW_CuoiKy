@@ -100,18 +100,10 @@ export function AdminReviewsPage() {
   return (
     <AdminShell title="Quản trị Đánh giá & Xếp hạng" className="admin-reviews">
       <div className="admin-tabs" role="group" aria-label="Chọn mục quản trị">
-        <button
-          type="button"
-          aria-pressed={tab === "reviews"}
-          onClick={() => setTab("reviews")}
-        >
+        <button type="button" aria-pressed={tab === "reviews"} onClick={() => setTab("reviews")}>
           Kiểm duyệt bình luận
         </button>
-        <button
-          type="button"
-          aria-pressed={tab === "top"}
-          onClick={() => setTab("top")}
-        >
+        <button type="button" aria-pressed={tab === "top"} onClick={() => setTab("top")}>
           Bảng xếp hạng công thức
         </button>
       </div>
@@ -133,9 +125,7 @@ export function AdminReviewsPage() {
 
           {reviewsLoading && <LoadingState text="Đang tải danh sách bình luận…" />}
           {reviewsError && (
-            <ErrorBanner onRetry={() => setReloadTick((n) => n + 1)}>
-              {reviewsError}
-            </ErrorBanner>
+            <ErrorBanner onRetry={() => setReloadTick((n) => n + 1)}>{reviewsError}</ErrorBanner>
           )}
 
           {!reviewsLoading && reviews.length === 0 && (
@@ -159,9 +149,7 @@ export function AdminReviewsPage() {
                     <tr key={item.id}>
                       <td>
                         {item.recipe ? (
-                          <Link to={`/cong-thuc/${item.recipe.id}`}>
-                            {item.recipe.title}
-                          </Link>
+                          <Link to={`/cong-thuc/${item.recipe.id}`}>{item.recipe.title}</Link>
                         ) : (
                           "—"
                         )}
@@ -207,9 +195,7 @@ export function AdminReviewsPage() {
         <div>
           {topLoading && <LoadingState text="Đang tải bảng xếp hạng…" />}
           {topError && (
-            <ErrorBanner onRetry={() => setReloadTick((n) => n + 1)}>
-              {topError}
-            </ErrorBanner>
+            <ErrorBanner onRetry={() => setReloadTick((n) => n + 1)}>{topError}</ErrorBanner>
           )}
 
           {!topLoading && topRecipes.length === 0 && (

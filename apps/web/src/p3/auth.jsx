@@ -20,9 +20,10 @@ async function request(endpoint, options = {}) {
     });
     if (!response.ok) {
       const error = await response.json().catch(() => null);
-      const message = typeof error?.message === "string" && response.status < 500
-        ? error.message
-        : "Dịch vụ đăng nhập đang bận. Bạn thử lại sau nhé.";
+      const message =
+        typeof error?.message === "string" && response.status < 500
+          ? error.message
+          : "Dịch vụ đăng nhập đang bận. Bạn thử lại sau nhé.";
       throw new Error(message);
     }
     return response.status === 204 ? null : await response.json();
@@ -43,10 +44,16 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let active = true;
     request("/api/auth/me")
-      .then(data => { if (active) setSession(data); })
+      .then((data) => {
+        if (active) setSession(data);
+      })
       .catch(() => {})
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function authenticate(endpoint, body) {
@@ -67,7 +74,10 @@ export function AuthProvider({ children }) {
     return authenticate("/api/auth/register", { name, email, password });
   }
   async function logout() {
-    const csrf = document.cookie.split(";").map(cookie => cookie.trim()).find(cookie => cookie.startsWith("csrf="));
+    const csrf = document.cookie
+      .split(";")
+      .map((cookie) => cookie.trim())
+      .find((cookie) => cookie.startsWith("csrf="));
     await request("/api/auth/logout", {
       method: "POST",
       headers: { "X-CSRF-Token": csrf?.slice("csrf=".length) || "" },

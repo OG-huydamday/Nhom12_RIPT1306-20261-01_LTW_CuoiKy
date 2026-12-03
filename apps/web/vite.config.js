@@ -14,5 +14,11 @@ export default defineConfig(({ mode }) => {
         '/uploads': `http://127.0.0.1:${port}`,
       },
     },
+    test: {
+      environment: "jsdom",
+      setupFiles: ["./test/setup.js"],
+      css: false,
+      testTimeout: 15000,
+    },
   };
 });

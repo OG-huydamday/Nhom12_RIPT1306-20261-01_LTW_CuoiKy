@@ -12,9 +12,7 @@ const ADMIN_LINKS = [
 ];
 
 export function getCsrfToken() {
-  const match = document.cookie
-    .split("; ")
-    .find((entry) => entry.startsWith("csrf="));
+  const match = document.cookie.split("; ").find((entry) => entry.startsWith("csrf="));
   return match ? match.slice("csrf=".length) : "";
 }
 

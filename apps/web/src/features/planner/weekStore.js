@@ -66,27 +66,18 @@ export const shopping = createSelector(
           continue;
         }
         for (const ing of item.snapshot.ingredients) {
-          const name = ing.name
-            .normalize("NFC")
-            .trim()
-            .replace(/\s+/g, " ")
-            .toLowerCase();
+          const name = ing.name.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
           const unit =
-            ing.quantityType === "to-taste"
-              ? null
-              : (ing.unit || "").trim().toLowerCase();
+            ing.quantityType === "to-taste" ? null : (ing.unit || "").trim().toLowerCase();
           const key = JSON.stringify([name, unit]);
           const row = sums.get(key) ?? { key, name, unit, quantity: 0 };
           if (unit !== null)
-            row.quantity +=
-              (ing.quantity * item.servings) / item.snapshot.servings;
+            row.quantity += (ing.quantity * item.servings) / item.snapshot.servings;
           sums.set(key, row);
         }
       }
     return {
-      rows: [...sums.values()].sort((a, b) =>
-        a.name.localeCompare(b.name, "vi"),
-      ),
+      rows: [...sums.values()].sort((a, b) => a.name.localeCompare(b.name, "vi")),
       skipped,
     };
   },

@@ -17,12 +17,7 @@ export function ErrorBanner({ children, onRetry, retryLabel = "Thử lại", cla
 
 export function StatusAlert({ tone = "info", children, className = "" }) {
   if (!children) return null;
-  const Icon =
-    tone === "error"
-      ? AlertCircle
-      : tone === "success"
-        ? CheckCircle2
-        : Info;
+  const Icon = tone === "error" ? AlertCircle : tone === "success" ? CheckCircle2 : Info;
   const toneClass =
     tone === "error"
       ? "ui-alert-error"
@@ -32,7 +27,10 @@ export function StatusAlert({ tone = "info", children, className = "" }) {
           ? "ui-alert-warn"
           : "ui-alert-info";
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={`ui-alert ${toneClass} ${className}`.trim()}>
+    <div
+      role={tone === "error" ? "alert" : "status"}
+      className={`ui-alert ${toneClass} ${className}`.trim()}
+    >
       <Icon size={18} strokeWidth={2} aria-hidden="true" />
       <div>{children}</div>
     </div>

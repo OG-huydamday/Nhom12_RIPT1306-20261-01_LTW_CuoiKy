@@ -16,11 +16,14 @@ import {
 import { useAuth } from "../../p3/auth";
 import { EmptyState, ErrorBanner, LoadingState, StatusAlert } from "../../shared/UiState";
 import { MemberGate } from "./MemberGate";
+import { deleteRecipe, isAbort, listMyRecipes, submitRecipe } from "./recipeWriteApi";
 import {
-  deleteRecipe, isAbort, listMyRecipes, submitRecipe,
-} from "./recipeWriteApi";
-import {
-  STATUS_LABELS, STATUS_ORDER, contentOf, formatDateTime, friendlySubmitError, recipeTitle,
+  STATUS_LABELS,
+  STATUS_ORDER,
+  contentOf,
+  formatDateTime,
+  friendlySubmitError,
+  recipeTitle,
 } from "./recipeForm";
 import "./myRecipes.css";
 
@@ -92,7 +95,9 @@ function Thumb({ recipe }) {
   return image ? (
     <img className="mr-thumb" src={image} alt="" loading="lazy" />
   ) : (
-    <div className="mr-thumb mr-thumb-empty" aria-hidden="true">Chưa có ảnh</div>
+    <div className="mr-thumb mr-thumb-empty" aria-hidden="true">
+      Chưa có ảnh
+    </div>
   );
 }
 
@@ -177,8 +182,9 @@ function RecipeCard({ recipe, onChanged, onNotice }) {
         )}
         {publishedElsewhere && (
           <p className="mr-note">
-            Bản đã duyệt trước đó vẫn hiển thị và giữ nguyên trong sổ tay của người dùng.
-            Khi bản cập nhật được quản trị viên duyệt, nội dung mới sẽ thay thế, điểm sao và đánh giá cũ sẽ đặt lại về 0.
+            Bản đã duyệt trước đó vẫn hiển thị và giữ nguyên trong sổ tay của người dùng. Khi bản
+            cập nhật được quản trị viên duyệt, nội dung mới sẽ thay thế, điểm sao và đánh giá cũ sẽ
+            đặt lại về 0.
           </p>
         )}
         {recipe.visibility === "hidden" && (
@@ -188,7 +194,9 @@ function RecipeCard({ recipe, onChanged, onNotice }) {
         <div className="mr-actions">
           {status === "pending" ? (
             <>
-              <Link className="mr-btn" to={editPath}>Xem lại</Link>
+              <Link className="mr-btn" to={editPath}>
+                Xem lại
+              </Link>
               <span className="mr-hint">
                 {recipe.published
                   ? "Bản cập nhật đang chờ quản trị viên duyệt nên chưa thể sửa tiếp."
@@ -199,13 +207,25 @@ function RecipeCard({ recipe, onChanged, onNotice }) {
             <>
               <span className="mr-confirm" role="alert">
                 {status === "approved"
-                  ? "Món đang công khai sẽ bị gỡ khỏi trang và không khôi phục được. Xóa “" + title + "”?"
+                  ? "Món đang công khai sẽ bị gỡ khỏi trang và không khôi phục được. Xóa “" +
+                    title +
+                    "”?"
                   : "Xóa “" + title + "”? Thao tác này không hoàn tác."}
               </span>
-              <button type="button" className="mr-btn danger" disabled={busy === "delete"} onClick={remove}>
+              <button
+                type="button"
+                className="mr-btn danger"
+                disabled={busy === "delete"}
+                onClick={remove}
+              >
                 {busy === "delete" ? "Đang xóa…" : "Xác nhận xóa"}
               </button>
-              <button type="button" className="mr-btn" disabled={busy === "delete"} onClick={() => setConfirming(false)}>
+              <button
+                type="button"
+                className="mr-btn"
+                disabled={busy === "delete"}
+                onClick={() => setConfirming(false)}
+              >
                 Hủy
               </button>
             </>
@@ -228,9 +248,19 @@ function RecipeCard({ recipe, onChanged, onNotice }) {
                 </button>
               )}
               {status === "approved" && recipe.visibility === "visible" && (
-                <Link className="mr-btn" to={`/cong-thuc/${recipe.id}`}>Xem công khai</Link>
+                <Link className="mr-btn" to={`/cong-thuc/${recipe.id}`}>
+                  Xem công khai
+                </Link>
               )}
-              <button type="button" className="mr-btn danger-outline" disabled={!!busy} onClick={() => { setError(""); setConfirming(true); }}>
+              <button
+                type="button"
+                className="mr-btn danger-outline"
+                disabled={!!busy}
+                onClick={() => {
+                  setError("");
+                  setConfirming(true);
+                }}
+              >
                 Xóa
               </button>
             </>
@@ -239,7 +269,11 @@ function RecipeCard({ recipe, onChanged, onNotice }) {
         {error && (
           <ErrorBanner>
             {error}{" "}
-            {status !== "pending" && <Link className="mr-link" to={editPath}>Mở form để bổ sung</Link>}
+            {status !== "pending" && (
+              <Link className="mr-link" to={editPath}>
+                Mở form để bổ sung
+              </Link>
+            )}
           </ErrorBanner>
         )}
       </div>
@@ -259,7 +293,9 @@ function StatusSection({ status, reloadKey, hidden, onChanged, onNotice, onSettl
     <section className="mr-section" aria-labelledby={headingId} hidden={hidden}>
       <div className="mr-section-head">
         <h2 id={headingId}>{STATUS_LABELS[status]}</h2>
-        <span className="mr-count" aria-label={`${list.total} món`}>{list.total}</span>
+        <span className="mr-count" aria-label={`${list.total} món`}>
+          {list.total}
+        </span>
       </div>
       <p className="mr-hint">{SECTION_HINTS[status]}</p>
 
@@ -267,7 +303,11 @@ function StatusSection({ status, reloadKey, hidden, onChanged, onNotice, onSettl
       {list.error && (
         <ErrorBanner>
           {list.error.message}{" "}
-          {list.error.status === 401 && <Link className="mr-link" to="/dang-nhap" state={{ returnTo: "/cong-thuc-cua-toi" }}>Đăng nhập lại</Link>}
+          {list.error.status === 401 && (
+            <Link className="mr-link" to="/dang-nhap" state={{ returnTo: "/cong-thuc-cua-toi" }}>
+              Đăng nhập lại
+            </Link>
+          )}
         </ErrorBanner>
       )}
       {!list.loading && !list.error && list.items.length === 0 && (
@@ -282,7 +322,12 @@ function StatusSection({ status, reloadKey, hidden, onChanged, onNotice, onSettl
       )}
       {list.items.length < list.total && (
         <div className="mr-more">
-          <button type="button" className="btn-secondary" disabled={list.more.loading} onClick={list.loadMore}>
+          <button
+            type="button"
+            className="btn-secondary"
+            disabled={list.more.loading}
+            onClick={list.loadMore}
+          >
             {list.more.loading ? "Đang tải…" : `Xem thêm (${list.total - list.items.length})`}
           </button>
           {list.more.error && <ErrorBanner>{list.more.error}</ErrorBanner>}
@@ -313,16 +358,17 @@ function MyRecipes() {
 
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
   const settled = useCallback((status, total, failed) => {
-    setTotals((current) => (
+    setTotals((current) =>
       current[status]?.total === total && current[status]?.failed === failed
         ? current
-        : { ...current, [status]: { total, failed } }
-    ));
+        : { ...current, [status]: { total, failed } },
+    );
   }, []);
 
   const allLoaded = STATUS_ORDER.every((status) => totals[status]);
   const totalRecipes = STATUS_ORDER.reduce((sum, status) => sum + (totals[status]?.total || 0), 0);
-  const isEmpty = allLoaded && totalRecipes === 0 && STATUS_ORDER.every((status) => !totals[status].failed);
+  const isEmpty =
+    allLoaded && totalRecipes === 0 && STATUS_ORDER.every((status) => !totals[status].failed);
   const displayName = session?.user?.name || "Thành viên";
   const initial = displayName.trim().charAt(0).toUpperCase() || "B";
 
@@ -330,7 +376,9 @@ function MyRecipes() {
     <section className="wrap section mr-page">
       <div className="mr-profile-banner on-tomato">
         <div className="mr-profile-main">
-          <div className="mr-avatar" aria-hidden="true">{initial}</div>
+          <div className="mr-avatar" aria-hidden="true">
+            {initial}
+          </div>
           <div>
             <h1 className="mr-profile-name">{displayName}</h1>
             <div className="mr-profile-meta">

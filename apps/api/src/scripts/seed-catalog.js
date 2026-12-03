@@ -14,7 +14,8 @@ if (process.env.NODE_ENV === 'production' && process.env.ALLOW_SEED !== 'true') 
 try {
   await connectDb();
   const author = await User.findOne({ email: DEMO_EMAIL });
-  if (!author) throw new Error('Chạy npm run seed:accounts từ thư mục gốc để tạo tác giả demo trước.');
+  if (!author)
+    throw new Error('Chạy npm run seed:accounts từ thư mục gốc để tạo tác giả demo trước.');
   console.log('Đã seed:', await seedCatalog({ authorId: author._id }));
 } catch (error) {
   console.error(error);

@@ -6,7 +6,9 @@ import { normalizeText } from '../src/utils/text.js';
 
 const slugs = new Set(seedCategories.map((c) => c.slug));
 const contents = seedRecipes.flatMap((r) => [r.published, r.draft].filter(Boolean));
-const complete = seedRecipes.flatMap((r) => [r.published, r.moderationStatus === 'pending' ? r.draft : null].filter(Boolean));
+const complete = seedRecipes.flatMap((r) =>
+  [r.published, r.moderationStatus === 'pending' ? r.draft : null].filter(Boolean),
+);
 
 test('seedKey và slug loại món không trùng nhau', () => {
   assert.equal(new Set(seedRecipes.map((r) => r.seedKey)).size, seedRecipes.length);
@@ -17,11 +19,17 @@ test('nội dung đủ trường dùng đúng loại món, độ khó và đơn 
   for (const content of complete) {
     assert.ok(slugs.has(content.categorySlug), `${content.title}: loại món không tồn tại`);
     assert.ok(DIFFICULTIES.includes(content.difficulty), `${content.title}: độ khó sai`);
-    assert.ok(content.ingredients.length > 0 && content.steps.length > 0, `${content.title}: thiếu nguyên liệu hoặc bước`);
+    assert.ok(
+      content.ingredients.length > 0 && content.steps.length > 0,
+      `${content.title}: thiếu nguyên liệu hoặc bước`,
+    );
     for (const item of content.ingredients) {
       if (item.quantityType === 'to-taste') continue;
       assert.ok(item.quantity > 0, `${content.title}/${item.name}: số lượng phải dương`);
-      assert.ok(UNITS.includes(item.unit), `${content.title}/${item.name}: đơn vị "${item.unit}" không hợp lệ`);
+      assert.ok(
+        UNITS.includes(item.unit),
+        `${content.title}/${item.name}: đơn vị "${item.unit}" không hợp lệ`,
+      );
     }
   }
 });

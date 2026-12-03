@@ -5,7 +5,8 @@ import { seedCategories, seedRecipes } from './seedData.js';
 function resolveContent(content, categoryIds) {
   if (!content) return null;
   const { categorySlug, ...rest } = content;
-  if (categorySlug && !categoryIds[categorySlug]) throw new Error(`Không có loại món "${categorySlug}".`);
+  if (categorySlug && !categoryIds[categorySlug])
+    throw new Error(`Không có loại món "${categorySlug}".`);
   return { ...rest, category: categorySlug ? categoryIds[categorySlug] : undefined };
 }
 
@@ -23,7 +24,8 @@ export async function seedCatalog({ authorId }) {
   }
 
   for (const item of seedRecipes) {
-    const recipe = (await Recipe.findOne({ seedKey: item.seedKey })) ?? new Recipe({ seedKey: item.seedKey });
+    const recipe =
+      (await Recipe.findOne({ seedKey: item.seedKey })) ?? new Recipe({ seedKey: item.seedKey });
     recipe.set({
       author: authorId,
       published: resolveContent(item.published, categoryIds),

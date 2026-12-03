@@ -7,13 +7,16 @@ export function detectImageMime(buffer) {
     return 'image/jpeg';
   }
   if (buffer.length >= 8 && buffer.subarray(0, 8).equals(PNG_SIGNATURE)) return 'image/png';
-  if (buffer.length >= 6 && ['GIF87a', 'GIF89a'].includes(buffer.subarray(0, 6).toString('latin1'))) {
+  if (
+    buffer.length >= 6 &&
+    ['GIF87a', 'GIF89a'].includes(buffer.subarray(0, 6).toString('latin1'))
+  ) {
     return 'image/gif';
   }
   if (
-    buffer.length >= 12
-    && buffer.subarray(0, 4).toString('latin1') === 'RIFF'
-    && buffer.subarray(8, 12).toString('latin1') === 'WEBP'
+    buffer.length >= 12 &&
+    buffer.subarray(0, 4).toString('latin1') === 'RIFF' &&
+    buffer.subarray(8, 12).toString('latin1') === 'WEBP'
   ) {
     return 'image/webp';
   }

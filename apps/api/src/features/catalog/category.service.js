@@ -13,7 +13,10 @@ export class CategoryError extends Error {
 const notFound = () => new CategoryError(404, 'NOT_FOUND', 'Không tìm thấy loại món.');
 
 function usingCategory(categoryId) {
-  return { deletedAt: null, $or: [{ 'draft.category': categoryId }, { 'published.category': categoryId }] };
+  return {
+    deletedAt: null,
+    $or: [{ 'draft.category': categoryId }, { 'published.category': categoryId }],
+  };
 }
 
 function view(category, recipeCount) {
@@ -43,7 +46,9 @@ function makeSlug(name) {
 
 export async function listCategoriesForAdmin() {
   const rows = await Category.find().sort({ name: 1 }).lean();
-  const counts = await Promise.all(rows.map(row => Recipe.countDocuments(usingCategory(row._id))));
+  const counts = await Promise.all(
+    rows.map((row) => Recipe.countDocuments(usingCategory(row._id))),
+  );
   const items = rows.map((row, index) => view(row, counts[index]));
   return { items, page: 1, limit: Math.max(items.length, 1), total: items.length };
 }

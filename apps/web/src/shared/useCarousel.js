@@ -3,7 +3,9 @@ import { useState, useEffect } from "react";
 
 export function useCarousel(count, group) {
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [playing, setPlaying] = useState(
+    () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     function reduceMotion() {
@@ -15,7 +17,7 @@ export function useCarousel(count, group) {
   useEffect(() => {
     if (!playing || count < 2) return;
     const timer = window.setInterval(() => {
-      if (!document.hidden) setIndex(current => (current + 1) % count);
+      if (!document.hidden) setIndex((current) => (current + 1) % count);
     }, 5000);
     return () => window.clearInterval(timer);
   }, [playing, count, group]);

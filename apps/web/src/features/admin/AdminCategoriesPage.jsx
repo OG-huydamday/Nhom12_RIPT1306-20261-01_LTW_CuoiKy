@@ -87,9 +87,7 @@ export function AdminCategoriesPage() {
         { method: editingId ? "PUT" : "POST", body },
       );
       setMessage(
-        editingId
-          ? `Đã cập nhật loại món “${saved.name}”.`
-          : `Đã thêm loại món “${saved.name}”.`,
+        editingId ? `Đã cập nhật loại món “${saved.name}”.` : `Đã thêm loại món “${saved.name}”.`,
       );
       resetForm();
       setReloadTick((n) => n + 1);
@@ -172,9 +170,7 @@ export function AdminCategoriesPage() {
       <ErrorBanner>{rowError}</ErrorBanner>
       {loading && <LoadingState text="Đang tải danh sách loại món…" />}
       {listError && (
-        <ErrorBanner onRetry={() => setReloadTick((n) => n + 1)}>
-          {listError}
-        </ErrorBanner>
+        <ErrorBanner onRetry={() => setReloadTick((n) => n + 1)}>{listError}</ErrorBanner>
       )}
       {!loading && !listError && items.length === 0 && (
         <EmptyState description="Chưa có loại món nào." />

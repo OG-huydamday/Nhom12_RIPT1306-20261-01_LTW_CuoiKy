@@ -12,7 +12,7 @@ import { discoveryRouter } from './features/catalog/discovery.js';
 import { meRecipesRouter, recipesWriteRouter } from './features/recipes/recipe.routes.js';
 import { uploadsRouter, UPLOAD_DIR } from './features/uploads/upload.routes.js';
 
-import {weeklyRouter} from './features/planner/weekly.js';
+import { weeklyRouter } from './features/planner/weekly.js';
 import { adminRecipesRouter } from './features/catalog/moderation.routes.js';
 import { adminCategoriesRouter } from './features/catalog/category.routes.js';
 
@@ -25,7 +25,7 @@ export function createApp() {
   app.use(express.json({ limit: '128kb' }));
 
   app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', stage: 'scaffold' });
+    res.json({ status: 'ok', stage: 'ready' });
   });
 
   app.use('/api', protectWrites);

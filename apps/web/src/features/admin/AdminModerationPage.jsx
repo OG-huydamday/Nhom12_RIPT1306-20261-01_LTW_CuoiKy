@@ -268,20 +268,14 @@ export function AdminModerationPage() {
           </select>
         </label>
 
-        <button
-          type="button"
-          className="admin-btn"
-          onClick={() => setReloadTick((n) => n + 1)}
-        >
+        <button type="button" className="admin-btn" onClick={() => setReloadTick((n) => n + 1)}>
           Làm mới
         </button>
       </div>
 
       {listLoading && <LoadingState text="Đang tải danh sách công thức…" />}
       {listError && (
-        <ErrorBanner onRetry={() => setReloadTick((n) => n + 1)}>
-          {listError}
-        </ErrorBanner>
+        <ErrorBanner onRetry={() => setReloadTick((n) => n + 1)}>{listError}</ErrorBanner>
       )}
 
       <div className="mod-layout">
@@ -394,8 +388,8 @@ export function AdminModerationPage() {
               <div>
                 <h2>{shownContent?.title || "Chưa có tiêu đề"}</h2>
                 <p className="mod-meta">
-                  Tác giả: {detail.author?.name || "Thành viên"} (
-                  {detail.author?.email || "—"}) · Nháp v{detail.draftVersion}
+                  Tác giả: {detail.author?.name || "Thành viên"} ({detail.author?.email || "—"}) ·
+                  Nháp v{detail.draftVersion}
                   {detail.publishedVersion > 0 ? ` · Đã duyệt v${detail.publishedVersion}` : ""}
                 </p>
               </div>
@@ -409,30 +403,35 @@ export function AdminModerationPage() {
               </div>
             </div>
 
-            {detail.draft && detail.published && (() => {
-              const changed = changedFieldsList(detail.draft, detail.published);
-              return (
-                <>
-                  <StatusAlert tone="warn">
-                    Đây là yêu cầu cập nhật cho món đã công khai (v{detail.publishedVersion}).
-                    Duyệt bản mới sẽ thay thế nội dung hiện tại, đặt lại điểm sao và xóa đánh giá/bình luận cũ về ban đầu
-                    (món đã lưu trong sổ tay Yêu thích và Thực đơn của người dùng vẫn giữ nguyên).
-                  </StatusAlert>
-                  <div className="mod-diff-box">
-                    <strong>Mục thay đổi so với bản công khai:</strong>{" "}
-                    {changed.length > 0 ? (
-                      <span className="mod-diff-tags">
-                        {changed.map((label) => (
-                          <span key={label} className="mod-diff-tag">{label}</span>
-                        ))}
-                      </span>
-                    ) : (
-                      <span>Chưa thấy khác biệt nội dung giữa hai phiên bản.</span>
-                    )}
-                  </div>
-                </>
-              );
-            })()}
+            {detail.draft &&
+              detail.published &&
+              (() => {
+                const changed = changedFieldsList(detail.draft, detail.published);
+                return (
+                  <>
+                    <StatusAlert tone="warn">
+                      Đây là yêu cầu cập nhật cho món đã công khai (v{detail.publishedVersion}).
+                      Duyệt bản mới sẽ thay thế nội dung hiện tại, đặt lại điểm sao và xóa đánh
+                      giá/bình luận cũ về ban đầu (món đã lưu trong sổ tay Yêu thích và Thực đơn của
+                      người dùng vẫn giữ nguyên).
+                    </StatusAlert>
+                    <div className="mod-diff-box">
+                      <strong>Mục thay đổi so với bản công khai:</strong>{" "}
+                      {changed.length > 0 ? (
+                        <span className="mod-diff-tags">
+                          {changed.map((label) => (
+                            <span key={label} className="mod-diff-tag">
+                              {label}
+                            </span>
+                          ))}
+                        </span>
+                      ) : (
+                        <span>Chưa thấy khác biệt nội dung giữa hai phiên bản.</span>
+                      )}
+                    </div>
+                  </>
+                );
+              })()}
 
             {detail.rejectReason && (
               <p className="mod-meta">
@@ -504,9 +503,7 @@ export function AdminModerationPage() {
                         {shownContent.steps.map((step) => (
                           <li key={step.order}>
                             <span>{step.text}</span>
-                            {step.timerMinutes > 0 && (
-                              <small> ({step.timerMinutes} phút)</small>
-                            )}
+                            {step.timerMinutes > 0 && <small> ({step.timerMinutes} phút)</small>}
                             {step.image && (
                               <img
                                 className="mod-step-img"

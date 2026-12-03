@@ -15,7 +15,8 @@ export function isObjectId(value) {
 
 export function parsePagination(query = {}) {
   const { page = '1', limit = '10' } = query;
-  const isPosInt = (v) => typeof v === 'string' && /^[1-9]\d*$/.test(v) && Number.isSafeInteger(Number(v));
+  const isPosInt = (v) =>
+    typeof v === 'string' && /^[1-9]\d*$/.test(v) && Number.isSafeInteger(Number(v));
   const pageNum = Number(page);
   const limitNum = Number(limit);
   const offset = (pageNum - 1) * limitNum;

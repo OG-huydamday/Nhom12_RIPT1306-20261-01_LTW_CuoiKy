@@ -12,7 +12,10 @@ const dummyHash = bcrypt.hashSync(randomBytes(32).toString('hex'), 10);
 const registration = z.object({
   name: z.string().trim().min(1).max(60),
   email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
-  password: z.string().min(8).refine(password => !bcrypt.truncates(password)),
+  password: z
+    .string()
+    .min(8)
+    .refine((password) => !bcrypt.truncates(password)),
 });
 
 function publicUser(user) {
@@ -59,7 +62,10 @@ export function loginRouter() {
   router.post('/register', limitAttempts, async (req, res) => {
     const input = registration.safeParse(req.body);
     if (!req.is('application/json') || !input.success) {
-      return res.status(400).json({ code: 'INVALID_INPUT', message: 'Nhập tên (tối đa 60 ký tự), email hợp lệ và mật khẩu từ 8 ký tự, tối đa 72 byte.' });
+      return res.status(400).json({
+        code: 'INVALID_INPUT',
+        message: 'Nhập tên (tối đa 60 ký tự), email hợp lệ và mật khẩu từ 8 ký tự, tối đa 72 byte.',
+      });
     }
     const { name, email, password } = input.data;
     const passwordHash = await bcrypt.hash(password, 10);
@@ -69,14 +75,23 @@ export function loginRouter() {
   });
   router.post('/login', limitAttempts, async (req, res) => {
     const { email, password } = req.body || {};
-    if (!req.is('application/json') || typeof email !== 'string' || !email.trim()
-      || typeof password !== 'string' || !password) {
-      return res.status(400).json({ code: 'INVALID_INPUT', message: 'Cần nhập email và mật khẩu.' });
+    if (
+      !req.is('application/json') ||
+      typeof email !== 'string' ||
+      !email.trim() ||
+      typeof password !== 'string' ||
+      !password
+    ) {
+      return res
+        .status(400)
+        .json({ code: 'INVALID_INPUT', message: 'Cần nhập email và mật khẩu.' });
     }
     const user = await User.findOne({ email: email.trim().toLowerCase() }).select('+passwordHash');
     const matches = await bcrypt.compare(password, user?.passwordHash || dummyHash);
     if (!matches || !user) {
-      return res.status(401).json({ code: 'INVALID_CREDENTIALS', message: 'Email hoặc mật khẩu chưa đúng.' });
+      return res
+        .status(401)
+        .json({ code: 'INVALID_CREDENTIALS', message: 'Email hoặc mật khẩu chưa đúng.' });
     }
     startSession(res, user);
     res.json({ user: publicUser(user) });

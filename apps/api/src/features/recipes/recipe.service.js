@@ -3,11 +3,7 @@ import { Recipe } from '../../models/Recipe.js';
 import { Category } from '../../models/Category.js';
 import { toOwnerView } from './ownerView.js';
 import { uploadedImageExists } from '../uploads/uploadedImage.js';
-import {
-  DIFFICULTIES,
-  UNITS,
-  QUANTITY_TYPES,
-} from '../catalog/constants.js';
+import { DIFFICULTIES, UNITS, QUANTITY_TYPES } from '../catalog/constants.js';
 
 function makeError(code, message, status = 400) {
   const err = new Error(message);
@@ -65,9 +61,8 @@ function normalizeSteps(steps) {
   return steps.map((step, index) => {
     const order = step?.order !== undefined ? Number(step.order) : index + 1;
     const text = typeof step?.text === 'string' ? step.text.trim() : '';
-    const image = step?.image === null || step?.image === undefined
-      ? null
-      : String(step.image).trim() || null;
+    const image =
+      step?.image === null || step?.image === undefined ? null : String(step.image).trim() || null;
     const timerMinutes = step?.timerMinutes !== undefined ? Number(step.timerMinutes) : 0;
 
     if (!Number.isFinite(order) || order < 1) {
@@ -174,9 +169,11 @@ async function buildDraftPatch(body = {}, knownImages = new Set()) {
     await assertUploadedImage(patch.image, 'Ảnh món', knownImages);
   }
   if (patch.steps) {
-    await Promise.all(patch.steps.map((step, index) => (
-      assertUploadedImage(step.image, `Ảnh bước ${index + 1}`, knownImages)
-    )));
+    await Promise.all(
+      patch.steps.map((step, index) =>
+        assertUploadedImage(step.image, `Ảnh bước ${index + 1}`, knownImages),
+      ),
+    );
   }
 
   return patch;
@@ -330,7 +327,11 @@ export async function submitDraftForReview(recipeId, userId) {
     throw makeError('CONFLICT', 'Công thức đang ở trạng thái chờ duyệt.', 409);
   }
   if (recipe.published && !recipe.draft) {
-    throw makeError('INVALID_INPUT', 'Cần chỉnh sửa nội dung trước khi gửi cập nhật chờ duyệt.', 400);
+    throw makeError(
+      'INVALID_INPUT',
+      'Cần chỉnh sửa nội dung trước khi gửi cập nhật chờ duyệt.',
+      400,
+    );
   }
 
   const draftObj = recipe.draft ? recipe.draft.toObject() : null;

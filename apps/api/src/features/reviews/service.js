@@ -28,7 +28,7 @@ export async function listPublicReviews({ recipeId, page, limit, offset }) {
     Review.countDocuments(filter),
   ]);
 
-  const items = reviews.map(r => ({
+  const items = reviews.map((r) => ({
     id: r._id,
     stars: r.stars,
     comment: r.comment,
@@ -45,20 +45,27 @@ export async function createReviewWithTransaction({ recipeId, user, stars, comme
 
   try {
     await session.withTransaction(async () => {
-      const recipeExists = await Recipe.exists({ _id: recipeId, ...publicRecipeFilter() }).session(session);
+      const recipeExists = await Recipe.exists({ _id: recipeId, ...publicRecipeFilter() }).session(
+        session,
+      );
       if (!recipeExists) {
         throw new HttpError(404, 'NOT_FOUND', 'Công thức không tồn tại hoặc chưa công khai.');
       }
 
       let created;
       try {
-        [created] = await Review.create([{
-          recipe: recipeId,
-          user: user._id,
-          stars,
-          comment,
-          commentStatus: 'visible',
-        }], { session });
+        [created] = await Review.create(
+          [
+            {
+              recipe: recipeId,
+              user: user._id,
+              stars,
+              comment,
+              commentStatus: 'visible',
+            },
+          ],
+          { session },
+        );
       } catch (err) {
         if (err.code === 11000) {
           throw new HttpError(409, 'REVIEW_ALREADY_EXISTS', 'Bạn đã đánh giá công thức này rồi.');
@@ -68,23 +75,25 @@ export async function createReviewWithTransaction({ recipeId, user, stars, comme
 
       const updatedRecipe = await Recipe.findOneAndUpdate(
         { _id: recipeId, ...publicRecipeFilter() },
-        [{
-          $set: {
-            ratingSum: { $add: [{ $ifNull: ['$ratingSum', 0] }, stars] },
-            ratingCount: { $add: [{ $ifNull: ['$ratingCount', 0] }, 1] },
-            ratingAverage: {
-              $round: [
-                {
-                  $divide: [
-                    { $add: [{ $ifNull: ['$ratingSum', 0] }, stars] },
-                    { $add: [{ $ifNull: ['$ratingCount', 0] }, 1] },
-                  ],
-                },
-                2,
-              ],
+        [
+          {
+            $set: {
+              ratingSum: { $add: [{ $ifNull: ['$ratingSum', 0] }, stars] },
+              ratingCount: { $add: [{ $ifNull: ['$ratingCount', 0] }, 1] },
+              ratingAverage: {
+                $round: [
+                  {
+                    $divide: [
+                      { $add: [{ $ifNull: ['$ratingSum', 0] }, stars] },
+                      { $add: [{ $ifNull: ['$ratingCount', 0] }, 1] },
+                    ],
+                  },
+                  2,
+                ],
+              },
             },
           },
-        }],
+        ],
         { new: true, session },
       );
 
@@ -134,19 +143,21 @@ export async function listAdminReviews({ commentStatus, recipeId, page, limit, o
     Review.countDocuments(filter),
   ]);
 
-  const items = reviews.map(r => ({
+  const items = reviews.map((r) => ({
     id: r._id,
     stars: r.stars,
     comment: r.comment,
     commentStatus: r.commentStatus,
     createdAt: r.createdAt,
     user: r.user ? { id: r.user._id, name: r.user.name, email: r.user.email } : null,
-    recipe: r.recipe ? {
-      id: r.recipe._id,
-      title: r.recipe.published?.title || r.recipe.draft?.title || 'Chưa có tiêu đề',
-      visibility: r.recipe.visibility,
-      deletedAt: r.recipe.deletedAt,
-    } : null,
+    recipe: r.recipe
+      ? {
+          id: r.recipe._id,
+          title: r.recipe.published?.title || r.recipe.draft?.title || 'Chưa có tiêu đề',
+          visibility: r.recipe.visibility,
+          deletedAt: r.recipe.deletedAt,
+        }
+      : null,
   }));
 
   return { items, page, limit, total };
@@ -175,7 +186,9 @@ export async function getTopRatedRecipes({ page, limit, offset }) {
   const filter = { ...publicRecipeFilter(), ratingCount: { $gt: 0 } };
   const [recipes, total] = await Promise.all([
     Recipe.find(filter)
-      .select('published.title published.image published.category ratingSum ratingCount ratingAverage publishedAt')
+      .select(
+        'published.title published.image published.category ratingSum ratingCount ratingAverage publishedAt',
+      )
       .populate({ path: 'published.category', model: Category, select: 'name' })
       .sort({ ratingAverage: -1, ratingCount: -1, _id: 1 })
       .skip(offset)
@@ -184,7 +197,7 @@ export async function getTopRatedRecipes({ page, limit, offset }) {
     Recipe.countDocuments(filter),
   ]);
 
-  const items = recipes.map(r => ({
+  const items = recipes.map((r) => ({
     id: r._id,
     title: r.published?.title,
     image: r.published?.image ?? null,

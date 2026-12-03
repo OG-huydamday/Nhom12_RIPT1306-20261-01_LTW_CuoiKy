@@ -18,12 +18,30 @@ import {
 import { ErrorBanner, LoadingState, StatusAlert } from "../../shared/UiState";
 import { MemberGate } from "./MemberGate";
 import {
-  checkImageFile, createRecipe, getMyRecipe, isAbort, listCategories,
-  submitRecipe, updateRecipe, uploadImage, IMAGE_TYPES,
+  checkImageFile,
+  createRecipe,
+  getMyRecipe,
+  isAbort,
+  listCategories,
+  submitRecipe,
+  updateRecipe,
+  uploadImage,
+  IMAGE_TYPES,
 } from "./recipeWriteApi";
 import {
-  DIFFICULTIES, LIMITS, STATUS_LABELS, UNITS, buildPayload, contentOf, emptyIngredient,
-  emptyStep, formFromContent, friendlySubmitError, ids, recipeTitle, validateForm,
+  DIFFICULTIES,
+  LIMITS,
+  STATUS_LABELS,
+  UNITS,
+  buildPayload,
+  contentOf,
+  emptyIngredient,
+  emptyStep,
+  formFromContent,
+  friendlySubmitError,
+  ids,
+  recipeTitle,
+  validateForm,
 } from "./recipeForm";
 import "./recipeEditor.css";
 
@@ -35,14 +53,23 @@ function Field({ id, label, required, hint, error, className = "", children }) {
     <div className={`re-field ${className}`.trim()}>
       <label htmlFor={id}>
         {label}
-        {required && <span className="re-req" aria-hidden="true"> *</span>}
+        {required && (
+          <span className="re-req" aria-hidden="true">
+            {" "}
+            *
+          </span>
+        )}
       </label>
       {children({
         id,
         "aria-invalid": error ? "true" : undefined,
         "aria-describedby": describedBy || undefined,
       })}
-      {hint && <p className="re-hint" id={`${id}-hint`}>{hint}</p>}
+      {hint && (
+        <p className="re-hint" id={`${id}-hint`}>
+          {hint}
+        </p>
+      )}
       {error && (
         <p className="re-error" id={`${id}-error`}>
           <AlertCircle size={16} strokeWidth={2} aria-hidden="true" />
@@ -104,8 +131,14 @@ function ImagePicker({ inputId, label, image, uploading, error, onPick, onClear 
           </button>
         )}
       </div>
-      <p className="re-hint" id={`${inputId}-hint`}>JPEG, PNG, WEBP hoặc GIF, tối đa 5MB.</p>
-      {uploading && <p className="re-hint" role="status">Đang tải ảnh lên…</p>}
+      <p className="re-hint" id={`${inputId}-hint`}>
+        JPEG, PNG, WEBP hoặc GIF, tối đa 5MB.
+      </p>
+      {uploading && (
+        <p className="re-hint" role="status">
+          Đang tải ảnh lên…
+        </p>
+      )}
       <ErrorBanner>{error}</ErrorBanner>
     </div>
   );
@@ -161,16 +194,19 @@ function RecipeEditor({ recipe }) {
 
   useEffect(() => {
     if (cats.loading || cats.error) return;
-    setForm((current) => (
+    setForm((current) =>
       current.category && !cats.items.some((item) => String(item.id) === current.category)
         ? { ...current, category: "" }
-        : current
-    ));
+        : current,
+    );
   }, [cats]);
 
   useEffect(() => {
     if (!dirty) return undefined;
-    const warn = (event) => { event.preventDefault(); event.returnValue = ""; };
+    const warn = (event) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
     globalThis.addEventListener("beforeunload", warn);
     return () => globalThis.removeEventListener("beforeunload", warn);
   }, [dirty]);
@@ -217,9 +253,10 @@ function RecipeEditor({ recipe }) {
     focusNext.current = ids.addIngredient;
     setForm((current) => ({
       ...current,
-      ingredients: current.ingredients.length > 1
-        ? current.ingredients.filter((row) => row.id !== rowId)
-        : [emptyIngredient()],
+      ingredients:
+        current.ingredients.length > 1
+          ? current.ingredients.filter((row) => row.id !== rowId)
+          : [emptyIngredient()],
     }));
     setDirty(true);
   }
@@ -233,7 +270,8 @@ function RecipeEditor({ recipe }) {
     focusNext.current = ids.addStep;
     setForm((current) => ({
       ...current,
-      steps: current.steps.length > 1 ? current.steps.filter((row) => row.id !== rowId) : [emptyStep()],
+      steps:
+        current.steps.length > 1 ? current.steps.filter((row) => row.id !== rowId) : [emptyStep()],
     }));
     setDirty(true);
   }
@@ -295,12 +333,18 @@ function RecipeEditor({ recipe }) {
 
     if (mode === "draft") {
       if (!recipeId) {
-        navigate(editPath, { replace: true, state: { notice: "Đã lưu nháp. Bạn có thể tiếp tục chỉnh sửa." } });
+        navigate(editPath, {
+          replace: true,
+          state: { notice: "Đã lưu nháp. Bạn có thể tiếp tục chỉnh sửa." },
+        });
         return;
       }
       applySaved(saved);
       setBusy("");
-      setBanner({ type: "ok", text: `Đã lưu nháp lúc ${new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}.` });
+      setBanner({
+        type: "ok",
+        text: `Đã lưu nháp lúc ${new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}.`,
+      });
       return;
     }
 
@@ -339,16 +383,23 @@ function RecipeEditor({ recipe }) {
     }));
   }
 
-  const totalMinutes = (/^\d+$/.test(form.prepMinutes.trim()) ? Number(form.prepMinutes) : 0)
-    + (/^\d+$/.test(form.cookMinutes.trim()) ? Number(form.cookMinutes) : 0);
+  const totalMinutes =
+    (/^\d+$/.test(form.prepMinutes.trim()) ? Number(form.prepMinutes) : 0) +
+    (/^\d+$/.test(form.cookMinutes.trim()) ? Number(form.cookMinutes) : 0);
   const error = (id) => errors[id];
 
   return (
     <section className="wrap section re-page">
-      <Link className="mr-link" to="/cong-thuc-cua-toi">← Công thức của tôi</Link>
+      <Link className="mr-link" to="/cong-thuc-cua-toi">
+        ← Công thức của tôi
+      </Link>
       <div className="re-titlebar">
         <h1 className="mr-title">
-          {isPublishedUpdate ? "Cập nhật công thức đã duyệt" : recipeId ? "Sửa công thức" : "Viết món mới"}
+          {isPublishedUpdate
+            ? "Cập nhật công thức đã duyệt"
+            : recipeId
+              ? "Sửa công thức"
+              : "Viết món mới"}
         </h1>
         {status && (
           <span className={`ui-status ${status}`}>
@@ -363,7 +414,8 @@ function RecipeEditor({ recipe }) {
 
       {status === "rejected" && (
         <StatusAlert tone="error">
-          <strong>Món này bị từ chối:</strong> {meta.rejectReason || "Quản trị viên chưa ghi lý do."} Sửa xong, bấm
+          <strong>Món này bị từ chối:</strong>{" "}
+          {meta.rejectReason || "Quản trị viên chưa ghi lý do."} Sửa xong, bấm
           {isPublishedUpdate ? " “Gửi cập nhật chờ duyệt” " : " “Gửi duyệt” "}để nộp lại.
         </StatusAlert>
       )}
@@ -377,26 +429,29 @@ function RecipeEditor({ recipe }) {
       {isPublishedUpdate && !readOnly && (
         <StatusAlert tone="warn">
           Món này đã được duyệt công khai (v{meta.publishedVersion || 1}). Chỉnh sửa xong cần bấm
-          “Gửi cập nhật chờ duyệt” để quản trị viên phê duyệt trước khi áp dụng. Lưu ý: khi bản cập nhật
-          được duyệt, điểm sao và đánh giá cũ của món sẽ đặt lại về 0 (món đã lưu trong sổ tay của mọi người vẫn được giữ nguyên).
+          “Gửi cập nhật chờ duyệt” để quản trị viên phê duyệt trước khi áp dụng. Lưu ý: khi bản cập
+          nhật được duyệt, điểm sao và đánh giá cũ của món sẽ đặt lại về 0 (món đã lưu trong sổ tay
+          của mọi người vẫn được giữ nguyên).
         </StatusAlert>
       )}
       {meta?.visibility === "hidden" && (
         <StatusAlert tone="warn">Quản trị viên đang ẩn món này khỏi trang công khai.</StatusAlert>
       )}
       {banner && (
-        <StatusAlert tone={banner.type === "ok" ? "success" : "error"}>
-          {banner.text}
-        </StatusAlert>
+        <StatusAlert tone={banner.type === "ok" ? "success" : "error"}>{banner.text}</StatusAlert>
       )}
 
       <form
         className="re-form"
         noValidate
-        onSubmit={(event) => { event.preventDefault(); persist("draft"); }}
+        onSubmit={(event) => {
+          event.preventDefault();
+          persist("draft");
+        }}
       >
         <p className="re-hint">
-          Lưu nháp chỉ cần tên món. Gửi duyệt cần đủ các mục có dấu <span aria-hidden="true">*</span>
+          Lưu nháp chỉ cần tên món. Gửi duyệt cần đủ các mục có dấu{" "}
+          <span aria-hidden="true">*</span>
           <span className="re-sr"> (dấu sao)</span>.
         </p>
 
@@ -409,67 +464,148 @@ function RecipeEditor({ recipe }) {
               image={form.image}
               uploading={!!uploading.cover}
               error={uploadErrors.cover}
-              onPick={(file) => pickImage("cover", file, (url) => setForm((c) => ({ ...c, image: url })))}
+              onPick={(file) =>
+                pickImage("cover", file, (url) => setForm((c) => ({ ...c, image: url })))
+              }
               onClear={() => setField("image", null)}
             />
             <div className="re-grid">
-              <Field id={ids.title} label="Tên món" required error={error(ids.title)} className="wide">
+              <Field
+                id={ids.title}
+                label="Tên món"
+                required
+                error={error(ids.title)}
+                className="wide"
+              >
                 {(p) => (
-                  <input {...p} type="text" maxLength={LIMITS.title} value={form.title}
-                    onChange={(e) => setField("title", e.target.value, ids.title)} />
+                  <input
+                    {...p}
+                    type="text"
+                    maxLength={LIMITS.title}
+                    value={form.title}
+                    onChange={(e) => setField("title", e.target.value, ids.title)}
+                  />
                 )}
               </Field>
-              <Field id={ids.summary} label="Mô tả ngắn" required error={error(ids.summary)} className="wide"
-                hint={`${form.summary.length}/${LIMITS.summary} ký tự`}>
+              <Field
+                id={ids.summary}
+                label="Mô tả ngắn"
+                required
+                error={error(ids.summary)}
+                className="wide"
+                hint={`${form.summary.length}/${LIMITS.summary} ký tự`}
+              >
                 {(p) => (
-                  <textarea {...p} rows={3} maxLength={LIMITS.summary} value={form.summary}
-                    onChange={(e) => setField("summary", e.target.value, ids.summary)} />
+                  <textarea
+                    {...p}
+                    rows={3}
+                    maxLength={LIMITS.summary}
+                    value={form.summary}
+                    onChange={(e) => setField("summary", e.target.value, ids.summary)}
+                  />
                 )}
               </Field>
-              <Field id={ids.category} label="Loại món" required error={error(ids.category)}
-                hint={cats.loading ? "Đang tải danh sách loại món…" : undefined}>
+              <Field
+                id={ids.category}
+                label="Loại món"
+                required
+                error={error(ids.category)}
+                hint={cats.loading ? "Đang tải danh sách loại món…" : undefined}
+              >
                 {(p) => (
-                  <select {...p} value={form.category}
-                    onChange={(e) => setField("category", e.target.value, ids.category)}>
+                  <select
+                    {...p}
+                    value={form.category}
+                    onChange={(e) => setField("category", e.target.value, ids.category)}
+                  >
                     <option value="">Chọn loại món</option>
                     {cats.items.map((item) => (
-                      <option key={item.id} value={String(item.id)}>{item.name}</option>
+                      <option key={item.id} value={String(item.id)}>
+                        {item.name}
+                      </option>
                     ))}
                   </select>
                 )}
               </Field>
               <Field id={ids.difficulty} label="Độ khó" required error={error(ids.difficulty)}>
                 {(p) => (
-                  <select {...p} value={form.difficulty}
-                    onChange={(e) => setField("difficulty", e.target.value, ids.difficulty)}>
+                  <select
+                    {...p}
+                    value={form.difficulty}
+                    onChange={(e) => setField("difficulty", e.target.value, ids.difficulty)}
+                  >
                     <option value="">Chọn độ khó</option>
-                    {DIFFICULTIES.map((item) => <option key={item} value={item}>{item}</option>)}
+                    {DIFFICULTIES.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
                   </select>
                 )}
               </Field>
               <Field id={ids.prep} label="Chuẩn bị (phút)" required error={error(ids.prep)}>
                 {(p) => (
-                  <input {...p} type="number" inputMode="numeric" min="0" step="1" value={form.prepMinutes}
-                    onChange={(e) => setField("prepMinutes", e.target.value, ids.prep)} />
+                  <input
+                    {...p}
+                    type="number"
+                    inputMode="numeric"
+                    min="0"
+                    step="1"
+                    value={form.prepMinutes}
+                    onChange={(e) => setField("prepMinutes", e.target.value, ids.prep)}
+                  />
                 )}
               </Field>
-              <Field id={ids.cook} label="Nấu (phút)" required error={error(ids.cook)}
-                hint={totalMinutes > 0 ? `Tổng thời gian: ${totalMinutes} phút` : undefined}>
+              <Field
+                id={ids.cook}
+                label="Nấu (phút)"
+                required
+                error={error(ids.cook)}
+                hint={totalMinutes > 0 ? `Tổng thời gian: ${totalMinutes} phút` : undefined}
+              >
                 {(p) => (
-                  <input {...p} type="number" inputMode="numeric" min="0" step="1" value={form.cookMinutes}
-                    onChange={(e) => setField("cookMinutes", e.target.value, ids.cook)} />
+                  <input
+                    {...p}
+                    type="number"
+                    inputMode="numeric"
+                    min="0"
+                    step="1"
+                    value={form.cookMinutes}
+                    onChange={(e) => setField("cookMinutes", e.target.value, ids.cook)}
+                  />
                 )}
               </Field>
-              <Field id={ids.servings} label="Khẩu phần (người)" required error={error(ids.servings)}>
+              <Field
+                id={ids.servings}
+                label="Khẩu phần (người)"
+                required
+                error={error(ids.servings)}
+              >
                 {(p) => (
-                  <input {...p} type="number" inputMode="numeric" min="1" max="50" step="1" value={form.servings}
-                    onChange={(e) => setField("servings", e.target.value, ids.servings)} />
+                  <input
+                    {...p}
+                    type="number"
+                    inputMode="numeric"
+                    min="1"
+                    max="50"
+                    step="1"
+                    value={form.servings}
+                    onChange={(e) => setField("servings", e.target.value, ids.servings)}
+                  />
                 )}
               </Field>
-              <Field id={ids.tags} label="Thẻ (không bắt buộc)" hint="Ngăn cách bằng dấu phẩy, ví dụ: nhanh gọn, ăn chay">
+              <Field
+                id={ids.tags}
+                label="Thẻ (không bắt buộc)"
+                hint="Ngăn cách bằng dấu phẩy, ví dụ: nhanh gọn, ăn chay"
+              >
                 {(p) => (
-                  <input {...p} type="text" value={form.tags}
-                    onChange={(e) => setField("tags", e.target.value)} />
+                  <input
+                    {...p}
+                    type="text"
+                    value={form.tags}
+                    onChange={(e) => setField("tags", e.target.value)}
+                  />
                 )}
               </Field>
             </div>
@@ -478,52 +614,126 @@ function RecipeEditor({ recipe }) {
           <section className="re-card" aria-labelledby="re-ingredients">
             <h2 id="re-ingredients" className="re-card-title">
               <UtensilsCrossed size={18} aria-hidden="true" />
-              <span>Nguyên liệu <span className="re-req" aria-hidden="true">*</span></span>
+              <span>
+                Nguyên liệu{" "}
+                <span className="re-req" aria-hidden="true">
+                  *
+                </span>
+              </span>
             </h2>
             <ul className="re-rows">
               {form.ingredients.map((row, index) => {
                 const toTaste = row.quantityType === "to-taste";
                 return (
                   <li className="re-row re-ing" key={row.id}>
-                    <Field id={ids.ingName(row.id)} label={`Nguyên liệu ${index + 1}`} error={error(ids.ingName(row.id))} className="ing-name">
+                    <Field
+                      id={ids.ingName(row.id)}
+                      label={`Nguyên liệu ${index + 1}`}
+                      error={error(ids.ingName(row.id))}
+                      className="ing-name"
+                    >
                       {(p) => (
-                        <input {...p} type="text" maxLength={LIMITS.ingredientName} value={row.name}
-                          onChange={(e) => updateRow("ingredients", row.id, { name: e.target.value }, [ids.ingName(row.id)])} />
+                        <input
+                          {...p}
+                          type="text"
+                          maxLength={LIMITS.ingredientName}
+                          value={row.name}
+                          onChange={(e) =>
+                            updateRow("ingredients", row.id, { name: e.target.value }, [
+                              ids.ingName(row.id),
+                            ])
+                          }
+                        />
                       )}
                     </Field>
-                    <Field id={ids.ingQty(row.id)} label="Số lượng" error={error(ids.ingQty(row.id))} className="ing-qty">
+                    <Field
+                      id={ids.ingQty(row.id)}
+                      label="Số lượng"
+                      error={error(ids.ingQty(row.id))}
+                      className="ing-qty"
+                    >
                       {(p) => (
-                        <input {...p} type="text" inputMode="decimal" disabled={toTaste}
+                        <input
+                          {...p}
+                          type="text"
+                          inputMode="decimal"
+                          disabled={toTaste}
                           value={toTaste ? "" : row.quantity}
-                          onChange={(e) => updateRow("ingredients", row.id, { quantity: e.target.value }, [ids.ingQty(row.id)])} />
+                          onChange={(e) =>
+                            updateRow("ingredients", row.id, { quantity: e.target.value }, [
+                              ids.ingQty(row.id),
+                            ])
+                          }
+                        />
                       )}
                     </Field>
-                    <Field id={ids.ingUnit(row.id)} label="Đơn vị" error={error(ids.ingUnit(row.id))} className="ing-unit">
+                    <Field
+                      id={ids.ingUnit(row.id)}
+                      label="Đơn vị"
+                      error={error(ids.ingUnit(row.id))}
+                      className="ing-unit"
+                    >
                       {(p) => (
-                        <select {...p} disabled={toTaste} value={toTaste ? "" : row.unit}
-                          onChange={(e) => updateRow("ingredients", row.id, { unit: e.target.value }, [ids.ingUnit(row.id)])}>
+                        <select
+                          {...p}
+                          disabled={toTaste}
+                          value={toTaste ? "" : row.unit}
+                          onChange={(e) =>
+                            updateRow("ingredients", row.id, { unit: e.target.value }, [
+                              ids.ingUnit(row.id),
+                            ])
+                          }
+                        >
                           <option value="">Chọn</option>
-                          {UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}
+                          {UNITS.map((unit) => (
+                            <option key={unit} value={unit}>
+                              {unit}
+                            </option>
+                          ))}
                         </select>
                       )}
                     </Field>
-                    <Field id={ids.ingNote(row.id)} label="Ghi chú" error={error(ids.ingNote(row.id))} className="ing-note">
+                    <Field
+                      id={ids.ingNote(row.id)}
+                      label="Ghi chú"
+                      error={error(ids.ingNote(row.id))}
+                      className="ing-note"
+                    >
                       {(p) => (
-                        <input {...p} type="text" maxLength={LIMITS.note} value={row.note}
-                          onChange={(e) => updateRow("ingredients", row.id, { note: e.target.value }, [ids.ingNote(row.id)])} />
+                        <input
+                          {...p}
+                          type="text"
+                          maxLength={LIMITS.note}
+                          value={row.note}
+                          onChange={(e) =>
+                            updateRow("ingredients", row.id, { note: e.target.value }, [
+                              ids.ingNote(row.id),
+                            ])
+                          }
+                        />
                       )}
                     </Field>
                     <label className="re-check">
-                      <input type="checkbox" checked={toTaste}
-                        onChange={(e) => updateRow(
-                          "ingredients", row.id,
-                          { quantityType: e.target.checked ? "to-taste" : "exact" },
-                          [ids.ingQty(row.id), ids.ingUnit(row.id)],
-                        )} />
+                      <input
+                        type="checkbox"
+                        checked={toTaste}
+                        onChange={(e) =>
+                          updateRow(
+                            "ingredients",
+                            row.id,
+                            { quantityType: e.target.checked ? "to-taste" : "exact" },
+                            [ids.ingQty(row.id), ids.ingUnit(row.id)],
+                          )
+                        }
+                      />
                       Vừa đủ (không cần số lượng)
                     </label>
-                    <button type="button" className="mr-btn danger-outline re-remove"
-                      aria-label={`Xóa nguyên liệu ${index + 1}`} onClick={() => removeIngredient(row.id)}>
+                    <button
+                      type="button"
+                      className="mr-btn danger-outline re-remove"
+                      aria-label={`Xóa nguyên liệu ${index + 1}`}
+                      onClick={() => removeIngredient(row.id)}
+                    >
                       <Trash2 size={15} aria-hidden="true" />
                       <span>Xóa</span>
                     </button>
@@ -531,7 +741,12 @@ function RecipeEditor({ recipe }) {
                 );
               })}
             </ul>
-            <button type="button" id={ids.addIngredient} className="mr-btn re-add-btn" onClick={addIngredient}>
+            <button
+              type="button"
+              id={ids.addIngredient}
+              className="mr-btn re-add-btn"
+              onClick={addIngredient}
+            >
               <Plus size={16} aria-hidden="true" />
               <span>Thêm nguyên liệu</span>
             </button>
@@ -540,22 +755,57 @@ function RecipeEditor({ recipe }) {
           <section className="re-card" aria-labelledby="re-steps">
             <h2 id="re-steps" className="re-card-title">
               <ListOrdered size={18} aria-hidden="true" />
-              <span>Các bước làm <span className="re-req" aria-hidden="true">*</span></span>
+              <span>
+                Các bước làm{" "}
+                <span className="re-req" aria-hidden="true">
+                  *
+                </span>
+              </span>
             </h2>
             <ol className="re-rows">
               {form.steps.map((row, index) => (
                 <li className="re-row re-step" key={row.id}>
-                  <Field id={ids.stepText(row.id)} label={`Bước ${index + 1}`} error={error(ids.stepText(row.id))} className="step-text"
-                    hint={`${row.text.length}/${LIMITS.stepText} ký tự`}>
+                  <Field
+                    id={ids.stepText(row.id)}
+                    label={`Bước ${index + 1}`}
+                    error={error(ids.stepText(row.id))}
+                    className="step-text"
+                    hint={`${row.text.length}/${LIMITS.stepText} ký tự`}
+                  >
                     {(p) => (
-                      <textarea {...p} rows={3} maxLength={LIMITS.stepText} value={row.text}
-                        onChange={(e) => updateRow("steps", row.id, { text: e.target.value }, [ids.stepText(row.id)])} />
+                      <textarea
+                        {...p}
+                        rows={3}
+                        maxLength={LIMITS.stepText}
+                        value={row.text}
+                        onChange={(e) =>
+                          updateRow("steps", row.id, { text: e.target.value }, [
+                            ids.stepText(row.id),
+                          ])
+                        }
+                      />
                     )}
                   </Field>
-                  <Field id={ids.stepTimer(row.id)} label="Hẹn giờ (phút)" error={error(ids.stepTimer(row.id))} className="step-timer">
+                  <Field
+                    id={ids.stepTimer(row.id)}
+                    label="Hẹn giờ (phút)"
+                    error={error(ids.stepTimer(row.id))}
+                    className="step-timer"
+                  >
                     {(p) => (
-                      <input {...p} type="number" inputMode="numeric" min="0" step="1" value={row.timerMinutes}
-                        onChange={(e) => updateRow("steps", row.id, { timerMinutes: e.target.value }, [ids.stepTimer(row.id)])} />
+                      <input
+                        {...p}
+                        type="number"
+                        inputMode="numeric"
+                        min="0"
+                        step="1"
+                        value={row.timerMinutes}
+                        onChange={(e) =>
+                          updateRow("steps", row.id, { timerMinutes: e.target.value }, [
+                            ids.stepTimer(row.id),
+                          ])
+                        }
+                      />
                     )}
                   </Field>
                   <ImagePicker
@@ -564,20 +814,36 @@ function RecipeEditor({ recipe }) {
                     image={row.image}
                     uploading={!!uploading[row.id]}
                     error={uploadErrors[row.id]}
-                    onPick={(file) => pickImage(row.id, file, (url) => updateRow("steps", row.id, { image: url }))}
+                    onPick={(file) =>
+                      pickImage(row.id, file, (url) => updateRow("steps", row.id, { image: url }))
+                    }
                     onClear={() => updateRow("steps", row.id, { image: null })}
                   />
                   <div className="re-step-tools">
-                    <button type="button" className="mr-btn" disabled={index === 0}
-                      aria-label={`Chuyển bước ${index + 1} lên trên`} onClick={() => moveStep(row.id, -1)}>
+                    <button
+                      type="button"
+                      className="mr-btn"
+                      disabled={index === 0}
+                      aria-label={`Chuyển bước ${index + 1} lên trên`}
+                      onClick={() => moveStep(row.id, -1)}
+                    >
                       <ArrowUp size={15} aria-hidden="true" />
                     </button>
-                    <button type="button" className="mr-btn" disabled={index === form.steps.length - 1}
-                      aria-label={`Chuyển bước ${index + 1} xuống dưới`} onClick={() => moveStep(row.id, 1)}>
+                    <button
+                      type="button"
+                      className="mr-btn"
+                      disabled={index === form.steps.length - 1}
+                      aria-label={`Chuyển bước ${index + 1} xuống dưới`}
+                      onClick={() => moveStep(row.id, 1)}
+                    >
                       <ArrowDown size={15} aria-hidden="true" />
                     </button>
-                    <button type="button" className="mr-btn danger-outline"
-                      aria-label={`Xóa bước ${index + 1}`} onClick={() => removeStep(row.id)}>
+                    <button
+                      type="button"
+                      className="mr-btn danger-outline"
+                      aria-label={`Xóa bước ${index + 1}`}
+                      onClick={() => removeStep(row.id)}
+                    >
                       <Trash2 size={15} aria-hidden="true" />
                       <span>Xóa</span>
                     </button>
@@ -600,15 +866,21 @@ function RecipeEditor({ recipe }) {
 
         <div className="re-bar">
           {readOnly ? (
-            <Link className="mr-btn" to="/cong-thuc-cua-toi">Quay lại danh sách</Link>
+            <Link className="mr-btn" to="/cong-thuc-cua-toi">
+              Quay lại danh sách
+            </Link>
           ) : (
             <>
               <button type="submit" className="mr-btn" disabled={!!busy || uploadingAny}>
                 <Save size={15} aria-hidden="true" />
                 <span>{busy === "draft" ? "Đang lưu…" : "Lưu nháp"}</span>
               </button>
-              <button type="button" className="mr-btn primary" disabled={!!busy || uploadingAny}
-                onClick={() => persist("submit")}>
+              <button
+                type="button"
+                className="mr-btn primary"
+                disabled={!!busy || uploadingAny}
+                onClick={() => persist("submit")}
+              >
                 <Send size={15} aria-hidden="true" />
                 <span>
                   {busy === "submit"
@@ -618,7 +890,9 @@ function RecipeEditor({ recipe }) {
                       : "Gửi duyệt"}
                 </span>
               </button>
-              <Link className="mr-btn" to="/cong-thuc-cua-toi">Hủy</Link>
+              <Link className="mr-btn" to="/cong-thuc-cua-toi">
+                Hủy
+              </Link>
               <p className="re-hint">
                 {uploadingAny
                   ? "Đang tải ảnh, vui lòng chờ xong rồi lưu."
@@ -646,7 +920,8 @@ function EditLoader({ id }) {
     getMyRecipe(id, loader.signal)
       .then((recipe) => setState({ status: "ready", recipe }))
       .catch((error) => {
-        if (!isAbort(error)) setState({ status: "error", code: error.status, message: error.message });
+        if (!isAbort(error))
+          setState({ status: "error", code: error.status, message: error.message });
       });
     return () => loader.abort();
   }, [id, attempt]);
@@ -659,18 +934,29 @@ function EditLoader({ id }) {
     );
   }
   if (state.status === "error") {
-    const text = state.code === 404 ? "Không tìm thấy công thức này. Có thể món đã bị xóa."
-      : state.code === 403 ? "Bạn chỉ sửa được công thức do chính mình đăng."
-        : state.message;
+    const text =
+      state.code === 404
+        ? "Không tìm thấy công thức này. Có thể món đã bị xóa."
+        : state.code === 403
+          ? "Bạn chỉ sửa được công thức do chính mình đăng."
+          : state.message;
     const retryable = ![400, 403, 404].includes(state.code);
     return (
       <section className="wrap section re-page">
         <h1 className="mr-title">Không mở được công thức</h1>
         <ErrorBanner>{text}</ErrorBanner>
         <div className="re-bar">
-          <Link className="btn" to="/cong-thuc-cua-toi">Về Công thức của tôi</Link>
+          <Link className="btn" to="/cong-thuc-cua-toi">
+            Về Công thức của tôi
+          </Link>
           {retryable && (
-            <button type="button" className="btn-secondary" onClick={() => setAttempt((n) => n + 1)}>Thử lại</button>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => setAttempt((n) => n + 1)}
+            >
+              Thử lại
+            </button>
           )}
         </div>
       </section>

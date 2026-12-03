@@ -16,7 +16,10 @@
   font-weight: 600;
 }
 
-.week-page button:not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-danger):not(.btn-berry):hover:not(:disabled) {
+.week-page
+  button:not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-danger):not(.btn-berry):hover:not(
+    :disabled
+  ) {
   background: var(--cream-soft);
   border-color: var(--ink);
 }

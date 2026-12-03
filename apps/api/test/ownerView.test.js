@@ -4,7 +4,12 @@ import { toOwnerView } from '../src/features/recipes/ownerView.js';
 
 test('toOwnerView đổi _id thành id và bỏ trường nội bộ', () => {
   const view = toOwnerView({
-    _id: 'abc123', __v: 2, seedKey: 'x', moderationStatus: 'draft', draftVersion: 3, draft: { title: 'A' },
+    _id: 'abc123',
+    __v: 2,
+    seedKey: 'x',
+    moderationStatus: 'draft',
+    draftVersion: 3,
+    draft: { title: 'A' },
   });
   assert.equal(view.id, 'abc123');
   assert.equal(view.moderationStatus, 'draft');

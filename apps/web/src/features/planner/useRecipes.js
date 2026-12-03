@@ -8,9 +8,7 @@ export async function request(path, options = {}) {
   if (response.status === 204) return null;
   const data = await response.json().catch(() => null);
   if (!response.ok || !data) {
-    const error = new Error(
-      data?.message || "Chưa tải được dữ liệu. Vui lòng thử lại.",
-    );
+    const error = new Error(data?.message || "Chưa tải được dữ liệu. Vui lòng thử lại.");
     error.status = response.status;
     throw error;
   }
@@ -32,10 +30,7 @@ export function useResource(path, revision = 0) {
       });
     return () => controller.abort();
   }, [path, revision, attempt]);
-  const current =
-    path === state.path &&
-    state.revision === revision &&
-    state.attempt === attempt;
+  const current = path === state.path && state.revision === revision && state.attempt === attempt;
   return {
     data: current ? state.data : null,
     error: current ? state.error : null,
@@ -52,9 +47,7 @@ export function useDebounce(value, ms = 350) {
   return result;
 }
 export function writeFavorite(id, save) {
-  const cookie = document.cookie
-    .split("; ")
-    .find((item) => item.startsWith("csrf="));
+  const cookie = document.cookie.split("; ").find((item) => item.startsWith("csrf="));
   return request("/me/favorites/" + encodeURIComponent(id), {
     method: save ? "PUT" : "DELETE",
     headers: { "x-csrf-token": cookie?.slice(5) || "" },

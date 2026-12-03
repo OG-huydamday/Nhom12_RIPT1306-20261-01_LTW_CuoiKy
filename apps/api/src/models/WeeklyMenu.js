@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 const { Schema } = mongoose;
 const snapshot = new Schema(
   {
@@ -23,16 +23,13 @@ const snapshot = new Schema(
 );
 const item = new Schema(
   {
-    recipeId: { type: Schema.Types.ObjectId, ref: "Recipe" },
+    recipeId: { type: Schema.Types.ObjectId, ref: 'Recipe' },
     servings: Number,
     snapshot,
   },
   { _id: false },
 );
-const meal = new Schema(
-  { day: Number, slot: String, items: [item] },
-  { _id: false },
-);
+const meal = new Schema({ day: Number, slot: String, items: [item] }, { _id: false });
 const schema = new Schema(
   {
     user: { type: Schema.Types.ObjectId, required: true },
@@ -44,8 +41,4 @@ const schema = new Schema(
 );
 // The unused scaffold collection had a unique user-only index. Leave it intact.
 schema.index({ user: 1, weekStart: 1 }, { unique: true });
-export const WeeklyMenu = mongoose.model(
-  "WeeklyMenu",
-  schema,
-  "weeklymenus_by_week",
-);
+export const WeeklyMenu = mongoose.model('WeeklyMenu', schema, 'weeklymenus_by_week');

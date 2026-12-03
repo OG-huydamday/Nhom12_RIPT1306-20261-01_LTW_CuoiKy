@@ -1,11 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  Link,
-  useLocation,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   Clock,
   ChefHat,
@@ -36,11 +30,7 @@ const emptyFilters = {
 };
 function Status({ resource }) {
   if (resource.error) {
-    return (
-      <ErrorBanner onRetry={resource.retry}>
-        {resource.error.message}
-      </ErrorBanner>
-    );
+    return <ErrorBanner onRetry={resource.retry}>{resource.error.message}</ErrorBanner>;
   }
   if (resource.loading) return <LoadingState />;
   return null;
@@ -97,13 +87,7 @@ function Save({ id, fav }) {
       onClick={() => fav.toggle(id)}
     >
       <Heart size={16} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
-      <span>
-        {fav.busy === id
-          ? "Đang lưu…"
-          : saved
-            ? "Đã yêu thích"
-            : "Lưu yêu thích"}
-      </span>
+      <span>{fav.busy === id ? "Đang lưu…" : saved ? "Đã yêu thích" : "Lưu yêu thích"}</span>
     </button>
   );
 }
@@ -117,7 +101,9 @@ function Cards({ items, fav, showMatch = false }) {
               <img src={r.image} alt={r.title} loading="lazy" />
             ) : (
               <div className="recipe-thumb-placeholder" aria-hidden="true">
-                <span><UtensilsCrossed size={24} aria-hidden="true" /> Hôm nay ăn gì</span>
+                <span>
+                  <UtensilsCrossed size={24} aria-hidden="true" /> Hôm nay ăn gì
+                </span>
                 <small>Chưa có ảnh</small>
               </div>
             )}
@@ -125,10 +111,17 @@ function Cards({ items, fav, showMatch = false }) {
           </div>
           <div>
             <small className="card-meta">
-              <span><Clock size={14} aria-hidden="true" /> {r.totalMinutes ?? r.prepMinutes + r.cookMinutes} phút</span>
-              <span><ChefHat size={14} aria-hidden="true" /> {r.difficulty}</span>
+              <span>
+                <Clock size={14} aria-hidden="true" />{" "}
+                {r.totalMinutes ?? r.prepMinutes + r.cookMinutes} phút
+              </span>
+              <span>
+                <ChefHat size={14} aria-hidden="true" /> {r.difficulty}
+              </span>
               {r.ratingCount > 0 && (
-                <span className="card-star"><Star size={14} fill="currentColor" aria-hidden="true" /> {r.ratingAverage}</span>
+                <span className="card-star">
+                  <Star size={14} fill="currentColor" aria-hidden="true" /> {r.ratingAverage}
+                </span>
               )}
             </small>
             <h3>
@@ -137,11 +130,10 @@ function Cards({ items, fav, showMatch = false }) {
             <p className="card-summary">{r.summary}</p>
             {showMatch && (
               <p className="card-match">
-                <strong>Khớp {r.matchedIngredients.length} nguyên liệu</strong>{" "}
-                · {r.matchedIngredients.join(", ")}
+                <strong>Khớp {r.matchedIngredients.length} nguyên liệu</strong> ·{" "}
+                {r.matchedIngredients.join(", ")}
                 <br />
-                Còn thiếu:{" "}
-                {r.missingIngredients.join(", ") || "Đã có đủ loại nguyên liệu"}
+                Còn thiếu: {r.missingIngredients.join(", ") || "Đã có đủ loại nguyên liệu"}
               </p>
             )}
             <div className="card-actions">
@@ -289,12 +281,7 @@ export function Discover() {
               <button
                 key={v}
                 aria-label={"Bỏ " + v}
-                onClick={() =>
-                  update(
-                    "ingredients",
-                    selected.filter((n) => n !== v).join(","),
-                  )
-                }
+                onClick={() => update("ingredients", selected.filter((n) => n !== v).join(","))}
               >
                 {v} ×
               </button>
@@ -357,9 +344,7 @@ export function Discover() {
         {categories.error && <Status resource={categories} />}
       </div>
       <Status resource={recipes} />
-      {fav.list.error && fav.list.error.status !== 401 && (
-        <Status resource={fav.list} />
-      )}
+      {fav.list.error && fav.list.error.status !== 401 && <Status resource={fav.list} />}
       <ErrorBanner>{fav.error}</ErrorBanner>
       {recipes.data && (
         <>
@@ -368,11 +353,7 @@ export function Discover() {
               ? recipes.data.total + " món phù hợp"
               : "Chưa tìm thấy món. Hãy thử bỏ bớt bộ lọc hoặc đổi nguyên liệu."}
           </p>
-          <Cards
-            items={recipes.data.items}
-            fav={fav}
-            showMatch={!!selected.length}
-          />
+          <Cards items={recipes.data.items} fav={fav} showMatch={!!selected.length} />
           {(page > 1 || recipes.data.total > perPage) && (
             <div className="pager">
               <button
@@ -509,11 +490,22 @@ export function RecipePreview() {
               <h1>{r.title}</h1>
               {r.summary && <p className="rp-summary">{r.summary}</p>}
               <p className="rp-meta">
-                <span><Clock size={16} aria-hidden="true" /> {totalMinutes} phút</span>
-                <span><Users size={16} aria-hidden="true" /> {r.servings} phần gốc</span>
-                {r.author?.name && <span><ChefHat size={16} aria-hidden="true" /> {r.author.name}</span>}
+                <span>
+                  <Clock size={16} aria-hidden="true" /> {totalMinutes} phút
+                </span>
+                <span>
+                  <Users size={16} aria-hidden="true" /> {r.servings} phần gốc
+                </span>
+                {r.author?.name && (
+                  <span>
+                    <ChefHat size={16} aria-hidden="true" /> {r.author.name}
+                  </span>
+                )}
                 {r.ratingCount > 0 && (
-                  <span className="card-star"><Star size={16} fill="currentColor" aria-hidden="true" /> {r.ratingAverage} ({r.ratingCount} đánh giá)</span>
+                  <span className="card-star">
+                    <Star size={16} fill="currentColor" aria-hidden="true" /> {r.ratingAverage} (
+                    {r.ratingCount} đánh giá)
+                  </span>
                 )}
               </p>
               <div className="preview-actions">
@@ -522,22 +514,25 @@ export function RecipePreview() {
                 </Link>
                 <Save id={id} fav={fav} />
                 {isOwner && (
-                  <Link className="plan-action-btn" to={"/cong-thuc/" + encodeURIComponent(id) + "/sua"}>
+                  <Link
+                    className="plan-action-btn"
+                    to={"/cong-thuc/" + encodeURIComponent(id) + "/sua"}
+                  >
                     <FileEdit size={16} aria-hidden="true" /> Cập nhật công thức
                   </Link>
                 )}
               </div>
               {fav.error && <p role="alert">{fav.error}</p>}
-              {fav.list.error && fav.list.error.status !== 401 && (
-                <Status resource={fav.list} />
-              )}
+              {fav.list.error && fav.list.error.status !== 401 && <Status resource={fav.list} />}
             </div>
 
             {r.image ? (
               <img className="rp-cover" src={r.image} alt={r.title} />
             ) : (
               <div className="recipe-thumb-placeholder rp-cover-empty" aria-hidden="true">
-                <span><UtensilsCrossed size={24} aria-hidden="true" /> Hôm nay ăn gì</span>
+                <span>
+                  <UtensilsCrossed size={24} aria-hidden="true" /> Hôm nay ăn gì
+                </span>
                 <small>Chưa có ảnh</small>
               </div>
             )}
@@ -546,7 +541,9 @@ export function RecipePreview() {
           <div className="rp-columns">
             <div className="rp-panel">
               <div className="rp-panel-head">
-                <h2><Utensils size={20} aria-hidden="true" /> Nguyên liệu</h2>
+                <h2>
+                  <Utensils size={20} aria-hidden="true" /> Nguyên liệu
+                </h2>
                 <div className="rp-portion">
                   <label htmlFor="rp-portions-input">Khẩu phần:</label>
                   <div className="rp-stepper">
@@ -596,7 +593,9 @@ export function RecipePreview() {
 
             <div className="rp-panel">
               <div className="rp-panel-head">
-                <h2><ListChecks size={20} aria-hidden="true" /> Cách làm</h2>
+                <h2>
+                  <ListChecks size={20} aria-hidden="true" /> Cách làm
+                </h2>
                 {stepsCount > 0 && (
                   <span className="rp-progress" aria-live="polite">
                     {doneCount === stepsCount

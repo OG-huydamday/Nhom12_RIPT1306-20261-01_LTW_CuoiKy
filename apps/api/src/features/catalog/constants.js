@@ -2,9 +2,22 @@
 export const DIFFICULTIES = ['Dễ', 'Vừa', 'Khó'];
 
 export const UNITS = [
-  'g', 'kg', 'ml', 'l',
-  'quả', 'củ', 'miếng', 'lát', 'nhánh', 'tép', 'bó', 'gói', 'lon',
-  'muỗng cà phê', 'muỗng canh', 'chén',
+  'g',
+  'kg',
+  'ml',
+  'l',
+  'quả',
+  'củ',
+  'miếng',
+  'lát',
+  'nhánh',
+  'tép',
+  'bó',
+  'gói',
+  'lon',
+  'muỗng cà phê',
+  'muỗng canh',
+  'chén',
 ];
 
 // Trạng thái của bản nháp: draft -> pending -> approved | rejected

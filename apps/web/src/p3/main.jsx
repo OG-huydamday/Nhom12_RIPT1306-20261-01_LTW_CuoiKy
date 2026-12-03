@@ -41,10 +41,10 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth";
-import {WeeklyMenuPage} from "../features/planner/WeeklyMenu";
-import {Discover, Favorites, RecipePreview} from "../features/planner/Discovery";
-import {request, writeFavorite} from "../features/planner/useRecipes";
-import {monday, shopping} from "../features/planner/weekStore";
+import { WeeklyMenuPage } from "../features/planner/WeeklyMenu";
+import { Discover, Favorites, RecipePreview } from "../features/planner/Discovery";
+import { request, writeFavorite } from "../features/planner/useRecipes";
+import { monday, shopping } from "../features/planner/weekStore";
 import { RecipeCards } from "../features/catalog/RecipeCards";
 import { MyRecipesPage } from "../features/catalog/MyRecipesPage";
 import { RecipeCreatePage, RecipeEditPage } from "../features/catalog/RecipeEditorPage";
@@ -58,7 +58,12 @@ import "./style.css";
 function Brand() {
   return (
     <Link className="brand" to="/">
-      <img src={`${import.meta.env.BASE_URL}logo-hom-nay-an-gi.jpg`} width="48" height="48" alt="" />
+      <img
+        src={`${import.meta.env.BASE_URL}logo-hom-nay-an-gi.jpg`}
+        width="48"
+        height="48"
+        alt=""
+      />
       Hôm nay ăn gì
     </Link>
   );
@@ -127,9 +132,7 @@ function Shell() {
   return (
     <>
       <header>
-        {navCount > 0 && (
-          <div key={navCount} className="route-progress" aria-hidden="true" />
-        )}
+        {navCount > 0 && <div key={navCount} className="route-progress" aria-hidden="true" />}
         <div className="wrap bar">
           <Brand />
           <button
@@ -141,25 +144,41 @@ function Shell() {
             <Menu size={22} strokeWidth={2} aria-hidden="true" />
           </button>
           <nav className={open ? "open" : ""}>
-            <NavLink end to="/"><House size={20} strokeWidth={2} aria-hidden="true" /> Trang chủ</NavLink>
-            <NavLink to="/kham-pha"><Search size={20} strokeWidth={2} aria-hidden="true" /> Khám phá</NavLink>
-            <NavLink to="/thuc-don"><CalendarDays size={20} strokeWidth={2} aria-hidden="true" /> Thực đơn tuần</NavLink>
-            <NavLink to="/yeu-thich"><Heart size={20} strokeWidth={2} aria-hidden="true" /> Yêu thích</NavLink>
-            <NavLink to="/cong-thuc-cua-toi"><NotebookPen size={20} strokeWidth={2} aria-hidden="true" /> Công thức của tôi</NavLink>
+            <NavLink end to="/">
+              <House size={20} strokeWidth={2} aria-hidden="true" /> Trang chủ
+            </NavLink>
+            <NavLink to="/kham-pha">
+              <Search size={20} strokeWidth={2} aria-hidden="true" /> Khám phá
+            </NavLink>
+            <NavLink to="/thuc-don">
+              <CalendarDays size={20} strokeWidth={2} aria-hidden="true" /> Thực đơn tuần
+            </NavLink>
+            <NavLink to="/yeu-thich">
+              <Heart size={20} strokeWidth={2} aria-hidden="true" /> Yêu thích
+            </NavLink>
+            <NavLink to="/cong-thuc-cua-toi">
+              <NotebookPen size={20} strokeWidth={2} aria-hidden="true" /> Công thức của tôi
+            </NavLink>
           </nav>
           {session ? (
             <div className="account-actions">
               <span className="member">{session.user.name || "Thành viên"}</span>
               {session.user.role === "admin" && (
-                <Link className="smallbtn" to="/quan-tri/cong-thuc">Quản trị</Link>
+                <Link className="smallbtn" to="/quan-tri/cong-thuc">
+                  Quản trị
+                </Link>
               )}
-              <button className="smallbtn" disabled={loggingOut} onClick={endSession}>Đăng xuất</button>
+              <button className="smallbtn" disabled={loggingOut} onClick={endSession}>
+                Đăng xuất
+              </button>
               <ErrorBanner>{logoutError}</ErrorBanner>
             </div>
-          ) : !loading && (
-            <Link className="btn" to="/dang-nhap">
-              Đăng nhập <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />
-            </Link>
+          ) : (
+            !loading && (
+              <Link className="btn" to="/dang-nhap">
+                Đăng nhập <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />
+              </Link>
+            )
           )}
         </div>
       </header>
@@ -173,8 +192,8 @@ function Shell() {
           <div className="foot-brand">
             <Brand />
             <p>
-              Sổ tay dành cho căn bếp Việt — tìm món từ nguyên liệu sẵn có, lưu món hợp vị,
-              lên thực đơn cả tuần và gom danh sách đi chợ gọn nhẹ.
+              Sổ tay dành cho căn bếp Việt — tìm món từ nguyên liệu sẵn có, lưu món hợp vị, lên thực
+              đơn cả tuần và gom danh sách đi chợ gọn nhẹ.
             </p>
           </div>
           <div className="foot-col">
@@ -207,21 +226,66 @@ function Shell() {
 const HERO_DISH_SETS = [
   {
     label: "Bữa cơm gia đình đậm đà",
-    main: { name: "Phở bò truyền thống", short: "Phở bò", time: "45 phút", image: "/images/pho-bo.jpg" },
-    top: { name: "Bún thịt nướng", short: "Bún thịt nướng", time: "35 phút", image: "/images/bun-thit-nuong.jpg" },
-    bottom: { name: "Thịt kho trứng tàu", short: "Thịt kho trứng", time: "50 phút", image: "/images/thit-kho-trung.jpg" },
+    main: {
+      name: "Phở bò truyền thống",
+      short: "Phở bò",
+      time: "45 phút",
+      image: "/images/pho-bo.jpg",
+    },
+    top: {
+      name: "Bún thịt nướng",
+      short: "Bún thịt nướng",
+      time: "35 phút",
+      image: "/images/bun-thit-nuong.jpg",
+    },
+    bottom: {
+      name: "Thịt kho trứng tàu",
+      short: "Thịt kho trứng",
+      time: "50 phút",
+      image: "/images/thit-kho-trung.jpg",
+    },
   },
   {
     label: "Món ngon nấu nhanh mỗi ngày",
-    main: { name: "Gà kho gừng", short: "Gà kho gừng", time: "30 phút", image: "/images/ga-kho-gung.jpg" },
-    top: { name: "Canh ngao nấu chua", short: "Canh ngao chua", time: "25 phút", image: "/images/canh-ngao-chua.jpg" },
-    bottom: { name: "Cơm chiên dương châu", short: "Cơm chiên", time: "20 phút", image: "/images/com-chien-duong-chau.jpg" },
+    main: {
+      name: "Gà kho gừng",
+      short: "Gà kho gừng",
+      time: "30 phút",
+      image: "/images/ga-kho-gung.jpg",
+    },
+    top: {
+      name: "Canh ngao nấu chua",
+      short: "Canh ngao chua",
+      time: "25 phút",
+      image: "/images/canh-ngao-chua.jpg",
+    },
+    bottom: {
+      name: "Cơm chiên dương châu",
+      short: "Cơm chiên",
+      time: "20 phút",
+      image: "/images/com-chien-duong-chau.jpg",
+    },
   },
   {
     label: "Thanh đạm & tráng miệng",
-    main: { name: "Canh chua cá lóc", short: "Canh chua cá", time: "35 phút", image: "/images/canh-chua-ca.jpg" },
-    top: { name: "Nấm đùi gà kho tiêu", short: "Nấm kho tiêu", time: "25 phút", image: "/images/nam-kho-tieu.jpg" },
-    bottom: { name: "Bánh flan caramel", short: "Bánh flan", time: "45 phút", image: "/images/banh-flan.jpg" },
+    main: {
+      name: "Canh chua cá lóc",
+      short: "Canh chua cá",
+      time: "35 phút",
+      image: "/images/canh-chua-ca.jpg",
+    },
+    top: {
+      name: "Nấm đùi gà kho tiêu",
+      short: "Nấm kho tiêu",
+      time: "25 phút",
+      image: "/images/nam-kho-tieu.jpg",
+    },
+    bottom: {
+      name: "Bánh flan caramel",
+      short: "Bánh flan",
+      time: "45 phút",
+      image: "/images/banh-flan.jpg",
+    },
   },
 ];
 
@@ -240,20 +304,12 @@ function HeroDishShowcase() {
   const currentSet = HERO_DISH_SETS[index];
 
   return (
-    <section
-      id="loi-ich"
-      className="hero-collage is-playing"
-      aria-label="Món ăn gợi ý chuyển động"
-    >
+    <section id="loi-ich" className="hero-collage is-playing" aria-label="Món ăn gợi ý chuyển động">
       <div className="hero-collage-stage">
         {HERO_DISH_SETS.map((set, i) => {
           const active = i === index;
           return (
-            <div
-              key={set.label}
-              className="hero-collage-group"
-              aria-hidden={!active}
-            >
+            <div key={set.label} className="hero-collage-group" aria-hidden={!active}>
               <Link
                 to={`/kham-pha?q=${encodeURIComponent(set.main.name)}`}
                 className="hero-plate hero-plate-main"
@@ -333,7 +389,8 @@ function Hero() {
           <em>nấu món gì?</em>
         </h1>
         <p>
-          Tìm nhanh theo tên món hoặc nguyên liệu sẵn trong tủ lạnh, lưu công thức hợp vị và gom danh sách đi chợ cả tuần.
+          Tìm nhanh theo tên món hoặc nguyên liệu sẵn trong tủ lạnh, lưu công thức hợp vị và gom
+          danh sách đi chợ cả tuần.
         </p>
         <form
           className="home-search-bar"
@@ -342,7 +399,9 @@ function Hero() {
             navigate(name.trim() ? "/kham-pha?q=" + encodeURIComponent(name.trim()) : "/kham-pha");
           }}
         >
-          <label className="sr-only" htmlFor="home-recipe-name">Tìm món theo tên</label>
+          <label className="sr-only" htmlFor="home-recipe-name">
+            Tìm món theo tên
+          </label>
           <Search size={20} strokeWidth={2} className="home-search-icon" aria-hidden="true" />
           <input
             id="home-recipe-name"
@@ -606,8 +665,8 @@ function Features({ recipes, session }) {
           {userHasMeals ? (
             <>
               <b>
-                <ShoppingBasket size={16} aria-hidden="true" />{" "}
-                Đi chợ tuần này ({plannedDaysCount}/7 ngày · {totalUserRecipes} món)
+                <ShoppingBasket size={16} aria-hidden="true" /> Đi chợ tuần này ({plannedDaysCount}
+                /7 ngày · {totalUserRecipes} món)
               </b>
               {shoppingPreview.rows.length > 0 ? (
                 <>
@@ -638,8 +697,7 @@ function Features({ recipes, session }) {
           ) : (
             <>
               <b>
-                <ShoppingBasket size={16} aria-hidden="true" />{" "}
-                Lên lịch tuần gọn trong 1 trang
+                <ShoppingBasket size={16} aria-hidden="true" /> Lên lịch tuần gọn trong 1 trang
               </b>
               <span>
                 <CheckCircle2 size={15} aria-hidden="true" />
@@ -682,7 +740,11 @@ const CATEGORY_META = {
     icon: Soup,
     note: "Thanh mát tròn bữa",
     tone: "teal",
-    fallbackImages: ["/images/canh-chua-ca.jpg", "/images/canh-ngao-chua.jpg", "/images/canh-bi-do-thit-bam.jpg"],
+    fallbackImages: [
+      "/images/canh-chua-ca.jpg",
+      "/images/canh-ngao-chua.jpg",
+      "/images/canh-bi-do-thit-bam.jpg",
+    ],
   },
   "Món chay": {
     icon: Leaf,
@@ -706,7 +768,11 @@ const CATEGORY_META = {
     icon: CakeSlice,
     note: "Ngọt dịu cuối bữa",
     tone: "berry",
-    fallbackImages: ["/images/banh-flan.jpg", "/images/che-chuoi-nuoc-cot-dua.jpg", "/images/creme-brulee.jpg"],
+    fallbackImages: [
+      "/images/banh-flan.jpg",
+      "/images/che-chuoi-nuoc-cot-dua.jpg",
+      "/images/creme-brulee.jpg",
+    ],
   },
   "Đồ uống": {
     icon: CupSoda,
@@ -771,9 +837,7 @@ function FridgeBanner() {
   const navigate = useNavigate();
 
   function toggleItem(item) {
-    setSelected((prev) =>
-      prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item],
-    );
+    setSelected((prev) => (prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item]));
   }
 
   function handleSearch() {
@@ -799,19 +863,11 @@ function FridgeBanner() {
             </div>
             <div className="fridge-banner-actions">
               {selected.length > 0 && (
-                <button
-                  type="button"
-                  className="fridge-clear-btn"
-                  onClick={() => setSelected([])}
-                >
+                <button type="button" className="fridge-clear-btn" onClick={() => setSelected([])}>
                   Xóa chọn
                 </button>
               )}
-              <button
-                type="button"
-                className="btn fridge-submit-btn"
-                onClick={handleSearch}
-              >
+              <button type="button" className="btn fridge-submit-btn" onClick={handleSearch}>
                 {selected.length > 0
                   ? `Tìm theo ${selected.length} nguyên liệu`
                   : "Tìm theo nguyên liệu"}{" "}
@@ -928,10 +984,7 @@ function Home() {
           <h2>Góc bếp của riêng bạn</h2>
           <p>Lưu món hợp vị và lên thực đơn cho những ngày tới.</p>
         </div>
-        <Link
-          className="btn"
-          to={session ? "/cong-thuc/moi" : "/dang-nhap"}
-        >
+        <Link className="btn" to={session ? "/cong-thuc/moi" : "/dang-nhap"}>
           {session ? "Viết công thức mới" : "Đăng nhập vào sổ tay"}{" "}
           <ArrowRight size={20} strokeWidth={2} aria-hidden="true" />
         </Link>
@@ -985,14 +1038,16 @@ function Login({ signingUp = false }) {
     try {
       if (signingUp) await register(name.trim(), email.trim(), password);
       else await login(email.trim(), password);
-      if(intent?.saveId) await writeFavorite(intent.saveId,true);
-      const target=intent?.returnTo;
+      if (intent?.saveId) await writeFavorite(intent.saveId, true);
+      const target = intent?.returnTo;
       navigate(
         typeof target === "string" &&
-          /^\/(?:thuc-don|kham-pha|yeu-thich|cong-thuc-cua-toi|cong-thuc\/moi|cong-thuc\/[a-f0-9]{24}(?:\/sua)?|quan-tri\/(?:cong-thuc|danh-gia|loai-mon))(?:\?|$)/.test(target)
+          /^\/(?:thuc-don|kham-pha|yeu-thich|cong-thuc-cua-toi|cong-thuc\/moi|cong-thuc\/[a-f0-9]{24}(?:\/sua)?|quan-tri\/(?:cong-thuc|danh-gia|loai-mon))(?:\?|$)/.test(
+            target,
+          )
           ? target
           : "/",
-        { replace: true }
+        { replace: true },
       );
     } catch (err) {
       report(err.message);
@@ -1025,11 +1080,19 @@ function Login({ signingUp = false }) {
       </aside>
       <form onSubmit={submit} noValidate>
         <h1>{signingUp ? "Đăng ký" : "Đăng nhập"}</h1>
-        {signingUp && <>
-          <label htmlFor="account-name">Tên hiển thị</label>
-          <input id="account-name" autoComplete="name" maxLength={60} required
-            value={name} onChange={e => setName(e.target.value)} />
-        </>}
+        {signingUp && (
+          <>
+            <label htmlFor="account-name">Tên hiển thị</label>
+            <input
+              id="account-name"
+              autoComplete="name"
+              maxLength={60}
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </>
+        )}
         <label htmlFor="email">Email</label>
         <input
           id="email"

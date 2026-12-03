@@ -20,15 +20,7 @@ import { EmptyState, ErrorBanner, LoadingState, StatusAlert } from "../../shared
 import { request, useResource, useDebounce } from "./useRecipes";
 import { actions, createMenuStore, monday, shopping } from "./weekStore";
 import "./weekly.css";
-const days = [
-  "Thứ Hai",
-  "Thứ Ba",
-  "Thứ Tư",
-  "Thứ Năm",
-  "Thứ Sáu",
-  "Thứ Bảy",
-  "Chủ nhật",
-];
+const days = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"];
 const slots = { breakfast: "Sáng", lunch: "Trưa", dinner: "Tối" };
 const slotIcons = {
   breakfast: Sunrise,
@@ -40,9 +32,7 @@ function PickRecipe({ add, close }) {
   const [q, setQ] = useState(""),
     [page, setPage] = useState(1);
   const term = useDebounce(q.trim());
-  const result = useResource(
-    "/recipes?limit=6&page=" + page + "&q=" + encodeURIComponent(term),
-  );
+  const result = useResource("/recipes?limit=6&page=" + page + "&q=" + encodeURIComponent(term));
   const [cached, setCached] = useState(null);
 
   useEffect(() => {
@@ -56,11 +46,7 @@ function PickRecipe({ add, close }) {
     <section className="week-picker" aria-busy={result.loading}>
       <div className="week-picker-head">
         <h3>Chọn món cho bữa</h3>
-        <button
-          type="button"
-          className="week-picker-close"
-          onClick={close}
-        >
+        <button type="button" className="week-picker-close" onClick={close}>
           Đóng
         </button>
       </div>
@@ -75,9 +61,7 @@ function PickRecipe({ add, close }) {
         />
       </label>
       {!listData && result.loading && <p className="muted-copy">Đang tìm món…</p>}
-      {result.error && (
-        <ErrorBanner onRetry={result.retry}>{result.error.message}</ErrorBanner>
-      )}
+      {result.error && <ErrorBanner onRetry={result.retry}>{result.error.message}</ErrorBanner>}
       {listData && (
         <>
           <ul className={result.loading ? "is-updating" : undefined}>
@@ -140,9 +124,7 @@ function Checklist({ rows, skipped }) {
         </p>
       )}
       {!rows.length && (
-        <p className="muted-copy">
-          Thêm món vào thực đơn để xem nguyên liệu cần mua.
-        </p>
+        <p className="muted-copy">Thêm món vào thực đơn để xem nguyên liệu cần mua.</p>
       )}
       <div className="week-shopping-list">
         {rows.map((row) => (
@@ -188,9 +170,7 @@ function Editor() {
       })
       .catch((e) => {
         if (!controller.signal.aborted)
-          dispatch(
-            actions.failure({ status: "loadError", message: e.message }),
-          );
+          dispatch(actions.failure({ status: "loadError", message: e.message }));
       });
     return () => controller.abort();
   }, [path, attempt, dispatch]);
@@ -198,11 +178,7 @@ function Editor() {
     if (!date || date.length !== 10) return;
     const week = monday(date);
     if (week === menu.week) return;
-    if (
-      menu.dirty &&
-      !globalThis.confirm("Bỏ thay đổi chưa lưu và chuyển tuần?")
-    )
-      return;
+    if (menu.dirty && !globalThis.confirm("Bỏ thay đổi chưa lưu và chuyển tuần?")) return;
     choose(null);
     report("");
     dispatch(actions.open(week));
@@ -210,9 +186,7 @@ function Editor() {
   async function add(id, day, slot, items) {
     if (pending) return;
     if (items.some((i) => i.recipeId === id) || items.length >= 5) {
-      report(
-        "Mỗi ô tối đa 5 món khác nhau. Bạn có thể chỉnh số phần của món đã có.",
-      );
+      report("Mỗi ô tối đa 5 món khác nhau. Bạn có thể chỉnh số phần của món đã có.");
       return;
     }
     wait(true);
@@ -282,11 +256,7 @@ function Editor() {
     }
   }
   function reload() {
-    if (
-      menu.dirty &&
-      !globalThis.confirm("Tải bản mới và bỏ các sửa đổi đang hiển thị?")
-    )
-      return;
+    if (menu.dirty && !globalThis.confirm("Tải bản mới và bỏ các sửa đổi đang hiển thị?")) return;
     choose(null);
     report("");
     dispatch(actions.open(menu.week));
@@ -324,9 +294,7 @@ function Editor() {
       {incoming && (
         <p className="week-incoming">
           Chọn ô bữa để thêm món vừa xem.{" "}
-          <button onClick={() => setParams({}, { replace: true })}>
-            Hủy chọn món
-          </button>
+          <button onClick={() => setParams({}, { replace: true })}>Hủy chọn món</button>
         </p>
       )}
       {menu.error && <ErrorBanner>{menu.error}</ErrorBanner>}
@@ -343,8 +311,7 @@ function Editor() {
                 <h2>{dayName}</h2>
                 {Object.entries(slots).map(([slot, label]) => {
                   const items =
-                    menu.meals.find((m) => m.day === day && m.slot === slot)
-                      ?.items ?? [];
+                    menu.meals.find((m) => m.day === day && m.slot === slot)?.items ?? [];
                   const SlotIcon = slotIcons[slot] || Sun;
                   function edit(next) {
                     report("");
@@ -358,9 +325,7 @@ function Editor() {
                       </h3>
                       {items.map((i, n) => (
                         <div key={i.recipeId} className="week-item-card">
-                          <strong className="week-item-title">
-                            {i.snapshot.title}
-                          </strong>
+                          <strong className="week-item-title">{i.snapshot.title}</strong>
                           {!i.available && (
                             <p className="week-item-warn">
                               <AlertCircle size={14} aria-hidden="true" />
@@ -395,9 +360,7 @@ function Editor() {
                             <button
                               type="button"
                               className="week-remove-btn"
-                              onClick={() =>
-                                edit(items.filter((_, j) => j !== n))
-                              }
+                              onClick={() => edit(items.filter((_, j) => j !== n))}
                             >
                               <Trash2 size={14} aria-hidden="true" />
                               <span>Bỏ món</span>
@@ -411,9 +374,7 @@ function Editor() {
                         disabled={items.length >= 5}
                         aria-label={"Thêm món " + dayName + " bữa " + label}
                         onClick={() =>
-                          incoming
-                            ? add(incoming, day, slot, items)
-                            : choose(day + slot)
+                          incoming ? add(incoming, day, slot, items) : choose(day + slot)
                         }
                       >
                         <Plus size={15} aria-hidden="true" />
@@ -438,9 +399,7 @@ function Editor() {
               disabled={busy || !menu.dirty || menu.status === "conflict"}
             >
               <Save size={16} aria-hidden="true" />
-              <span>
-                {menu.status === "saving" ? "Đang lưu…" : "Lưu thực đơn"}
-              </span>
+              <span>{menu.status === "saving" ? "Đang lưu…" : "Lưu thực đơn"}</span>
             </button>
             {menu.status === "conflict" && (
               <button type="button" onClick={reload}>

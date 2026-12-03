@@ -47,7 +47,9 @@ export async function listRecipesForAdmin({ status, visibility, page, limit, off
 
   const [rows, total] = await Promise.all([
     Recipe.find(filter)
-      .select('author draft.title draft.summary published.title published.summary moderationStatus visibility draftVersion publishedVersion rejectReason updatedAt')
+      .select(
+        'author draft.title draft.summary published.title published.summary moderationStatus visibility draftVersion publishedVersion rejectReason updatedAt',
+      )
       .populate({ path: 'author', model: User, select: 'name email' })
       .sort(sort)
       .skip(offset)
@@ -56,7 +58,7 @@ export async function listRecipesForAdmin({ status, visibility, page, limit, off
     Recipe.countDocuments(filter),
   ]);
 
-  const items = rows.map(row => ({
+  const items = rows.map((row) => ({
     id: row._id,
     title: row.draft?.title || row.published?.title || 'Chưa có tiêu đề',
     summary: row.draft?.summary || row.published?.summary || '',
@@ -103,15 +105,24 @@ export async function getRecipeForAdmin(recipeId) {
 
 function staleVersion(recipe) {
   if (recipe.moderationStatus !== 'pending') {
-    return new ModerationError(409, 'CONFLICT', 'Công thức này không còn ở trạng thái chờ duyệt. Hãy tải lại danh sách.');
+    return new ModerationError(
+      409,
+      'CONFLICT',
+      'Công thức này không còn ở trạng thái chờ duyệt. Hãy tải lại danh sách.',
+    );
   }
-  return new ModerationError(409, 'CONFLICT', 'Bản nháp đã thay đổi so với bản bạn đang xem. Hãy tải lại bản mới trước khi duyệt.');
+  return new ModerationError(
+    409,
+    'CONFLICT',
+    'Bản nháp đã thay đổi so với bản bạn đang xem. Hãy tải lại bản mới trước khi duyệt.',
+  );
 }
 
 export async function reviewRecipe({ recipeId, action, version, reason }) {
   const recipe = await Recipe.findOne({ _id: recipeId, deletedAt: null });
   if (!recipe) throw notFound();
-  if (recipe.moderationStatus !== 'pending' || recipe.draftVersion !== version) throw staleVersion(recipe);
+  if (recipe.moderationStatus !== 'pending' || recipe.draftVersion !== version)
+    throw staleVersion(recipe);
   if (!recipe.draft) {
     throw new ModerationError(409, 'CONFLICT', 'Công thức chờ duyệt không có bản nháp để duyệt.');
   }
@@ -123,7 +134,11 @@ export async function reviewRecipe({ recipeId, action, version, reason }) {
       { new: true },
     ).lean();
     if (!updated) {
-      throw new ModerationError(409, 'CONFLICT', 'Công thức vừa được xử lý hoặc cập nhật ở nơi khác. Hãy tải lại.');
+      throw new ModerationError(
+        409,
+        'CONFLICT',
+        'Công thức vừa được xử lý hoặc cập nhật ở nơi khác. Hãy tải lại.',
+      );
     }
     return summary(updated);
   }
@@ -134,7 +149,11 @@ export async function reviewRecipe({ recipeId, action, version, reason }) {
     await recipe.validate();
   } catch (error) {
     if (error.name === 'ValidationError') {
-      throw new ModerationError(400, 'INVALID_INPUT', 'Bản chờ duyệt chưa đủ thông tin bắt buộc để công khai.');
+      throw new ModerationError(
+        400,
+        'INVALID_INPUT',
+        'Bản chờ duyệt chưa đủ thông tin bắt buộc để công khai.',
+      );
     }
     throw error;
   }
@@ -169,7 +188,11 @@ export async function reviewRecipe({ recipeId, action, version, reason }) {
         { new: true, session },
       ).lean();
       if (!updated) {
-        throw new ModerationError(409, 'CONFLICT', 'Công thức vừa được xử lý hoặc cập nhật ở nơi khác. Hãy tải lại.');
+        throw new ModerationError(
+          409,
+          'CONFLICT',
+          'Công thức vừa được xử lý hoặc cập nhật ở nơi khác. Hãy tải lại.',
+        );
       }
       if (isUpdate) {
         await Review.deleteMany({ recipe: recipe._id }, { session });
