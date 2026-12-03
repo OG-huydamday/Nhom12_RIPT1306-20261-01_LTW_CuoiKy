@@ -3,6 +3,11 @@
   min-width: 0;
 }
 
+.re-page h1,
+.re-page .re-hint {
+  overflow-wrap: anywhere;
+}
+
 .re-titlebar {
   display: flex;
   flex-wrap: wrap;
@@ -324,6 +329,16 @@
     grid-column: 1;
   }
   .re-bar .mr-btn {
-    flex: 1 1 140px;
+    flex: 1 1 160px;
+  }
+}
+
+@media (max-width: 480px) {
+  .re-bar {
+    padding: 14px;
+  }
+  .re-bar .mr-btn {
+    flex: 1 1 100%;
+    width: 100%;
   }
 }

@@ -1046,6 +1046,10 @@ em {
   gap: 6px;
 }
 
+.home-recipe-body h3 a {
+  overflow-wrap: anywhere;
+}
+
 .home-recipe-body h3 a:hover {
   color: var(--tomato);
 }
@@ -1226,6 +1230,7 @@ em {
   font-size: 15px;
   font-weight: 700;
   line-height: 1.35;
+  overflow-wrap: anywhere;
   color: var(--ink);
 }
 
@@ -1581,6 +1586,14 @@ footer {
   }
   .week-home-board {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 920px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding-block: 32px;
   }
 }
 

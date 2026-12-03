@@ -419,10 +419,11 @@
     padding: 16px 14px;
   }
   .mr-status-bar {
-    gap: 6px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
   .mr-status-tile {
-    padding: 10px 4px;
+    padding: 12px 10px;
     gap: 6px;
   }
   .mr-status-label {

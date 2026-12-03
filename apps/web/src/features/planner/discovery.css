@@ -3,6 +3,11 @@
   min-height: 45vh;
 }
 
+.discovery,
+.discovery * {
+  min-width: 0;
+}
+
 .discovery h1 {
   margin-bottom: 10px;
 }
@@ -378,12 +383,14 @@
 
 .rp-intro h1 {
   margin: 0 0 10px;
+  overflow-wrap: anywhere;
 }
 
 .rp-summary {
   margin: 0 0 12px;
   color: var(--muted);
   font-size: 16px;
+  overflow-wrap: anywhere;
 }
 
 .rp-meta {
