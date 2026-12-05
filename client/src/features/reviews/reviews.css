@@ -69,6 +69,12 @@
   color: var(--ink);
   font-size: 15px;
   font-weight: 600;
+  cursor: pointer;
+}
+
+.reviews-section button.star-btn:hover:not([aria-pressed="true"]) {
+  background: var(--cream-soft);
+  border-color: var(--ink);
 }
 
 .reviews-section button.star-btn[aria-pressed="true"] {

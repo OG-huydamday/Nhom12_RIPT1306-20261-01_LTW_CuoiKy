@@ -39,7 +39,10 @@
   font-size: 15px;
 }
 
-.discovery button:not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-danger):not(.btn-berry) {
+.discovery
+  button:not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-danger):not(.btn-berry):not(
+    .star-btn
+  ) {
   min-height: 44px;
   padding: 8px 16px;
   border-radius: var(--radius-btn);
@@ -55,9 +58,9 @@
 }
 
 .discovery
-  button:not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-danger):not(.btn-berry):hover:not(
-    :disabled
-  ) {
+  button:not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-danger):not(.btn-berry):not(
+    .star-btn
+  ):hover:not(:disabled) {
   background: var(--cream-soft);
   border-color: var(--ink);
 }
