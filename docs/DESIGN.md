@@ -1,8 +1,8 @@
 # Thiết kế giao diện — Hôm nay ăn gì
 
-## Hệ thiết kế hiện hành (`apps/web/src/theme.css`)
+## Hệ thiết kế hiện hành (`client/src/theme.css`)
 
-Giao diện lấy ảnh món ăn làm điểm nhấn trên nền kem ấm (`#FFF8EE`) và chữ nâu sẫm (`#2B1A12`). Thương hiệu hiển thị chính thức là **Hôm nay ăn gì** (tên workspace nội bộ ban đầu là `bep-nha`), dùng token màu thô và alias ngữ nghĩa (`--color-*`) trong [apps/web/src/theme.css](../apps/web/src/theme.css).
+Giao diện lấy ảnh món ăn làm điểm nhấn trên nền kem ấm (`#FFF8EE`) và chữ nâu sẫm (`#2B1A12`). Thương hiệu hiển thị chính thức là **Hôm nay ăn gì** (tên workspace nội bộ ban đầu là `bep-nha`), dùng token màu thô và alias ngữ nghĩa (`--color-*`) trong [client/src/theme.css](../client/src/theme.css).
 
 | Hạng mục | Quy chuẩn đang áp dụng | Token CSS |
 | --- | --- | --- |
@@ -56,4 +56,4 @@ Giao diện lấy ảnh món ăn làm điểm nhấn trên nền kem ấm (`#FFF
 
 - Kiểm thử ở `360 px` (mobile 1 cột, hamburger menu `.bar nav.open`, thanh trạng thái 2×2), `768 px` (tablet 1–2 cột, `.hero` 1 cột) và `1280 px` (desktop 3 cột).
 - Mọi nút và control tương tác đạt tối thiểu `44×44 px`, tương phản chữ/nền `>= 4.5:1`, văn bản dài dùng `overflow-wrap: anywhere`, hỗ trợ `@media (prefers-reduced-motion: reduce)`.
-- Kiểm thử tự động giao diện chạy qua `npm test` (`Vitest` + `@testing-library/react` trong `apps/web/test/`).
+- Kiểm thử tự động giao diện chạy qua `npm test` (`Vitest` + `@testing-library/react` trong `client/test/`).

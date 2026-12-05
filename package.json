@@ -4,17 +4,20 @@
   "private": true,
   "description": "Sổ tay công thức nấu ăn cộng đồng cho nhóm 3 người",
   "workspaces": [
-    "apps/*"
+    "client",
+    "server"
   ],
   "scripts": {
-    "seed:accounts": "node apps/api/src/features/auth/seed.js",
-    "dev": "concurrently -n API,WEB -c yellow,green \"npm run dev -w @bep-nha/api\" \"npm run dev -w @bep-nha/web\"",
-    "build": "npm run build -w @bep-nha/web",
-    "format": "prettier --write apps/api/src apps/api/test apps/web/src apps/web/test",
-    "format:check": "prettier --check apps/api/src apps/api/test apps/web/src apps/web/test",
-    "test": "npm run test -w @bep-nha/api && npm run test -w @bep-nha/web",
-    "check": "npm run format:check && npm run lint -w @bep-nha/api && npm run lint -w @bep-nha/web && npm run build",
-    "start": "npm run start -w @bep-nha/api"
+    "seed:accounts": "node server/src/features/auth/seed.js",
+    "seed:catalog": "node server/src/scripts/seed-catalog.js",
+    "seed": "npm run seed:accounts && npm run seed:catalog",
+    "dev": "concurrently -n API,WEB -c yellow,green \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "format": "prettier --write client/src client/test server/src server/test",
+    "format:check": "prettier --check client/src client/test server/src server/test",
+    "test": "npm run test -w server && npm run test -w client",
+    "check": "npm run format:check && npm run lint -w server && npm run lint -w client && npm run build",
+    "start": "npm run start -w server"
   },
   "devDependencies": {
     "concurrently": "^9.2.1",

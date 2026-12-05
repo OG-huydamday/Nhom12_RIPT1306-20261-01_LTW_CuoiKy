@@ -9,7 +9,7 @@
   "singleQuote": false,
   "overrides": [
     {
-      "files": "apps/api/**/*.js",
+      "files": "server/**/*.js",
       "options": {
         "singleQuote": true
       }

@@ -15,9 +15,9 @@ Tài liệu ngắn gọn này giúp cả nhóm (**Huy**, **Duy Anh**, **Phú**) 
    - Không tách nhánh mới từ một nhánh `feat/*` khác đang làm dở.
    - Đặt tên nhánh theo tính năng (`feat/recipe-write`, `feat/weekly-menu`, `feat/reviews`), không ghép tên người hoặc ngày tháng.
 2. **Giữ đúng phạm vi file của task & tách file riêng**:
-   - Không tự ý sửa đổi code trong các file dùng chung (`apps/api/src/app.js`, `apps/web/src/p3/main.jsx`, `apps/web/src/p3/auth.jsx`, `apps/web/src/p3/style.css`) ngoài phạm vi công việc của mình nếu chưa báo trước trong nhóm.
-   - **Frontend**: Mỗi tính năng tự tạo file `.jsx` và `.css` riêng trong `apps/web/src/features/<tên-module>/` (không viết component mới vào `p3/main.jsx` hay dồn CSS mới vào `p3/style.css`). Ở `p3/main.jsx` chỉ import trang đó và thêm đúng 1 dòng `<Route>`.
-   - **Backend**: Khi gắn API mới vào `apps/api/src/app.js`, không sửa các dòng `app.use(...)` đang có, chỉ thêm dòng `app.use(...)` của module mình ngay trước `notFound` theo đúng đường dẫn đã phân chia:
+   - Không tự ý sửa đổi code trong các file dùng chung (`server/src/app.js`, `client/src/p3/main.jsx`, `client/src/p3/auth.jsx`, `client/src/p3/style.css`) ngoài phạm vi công việc của mình nếu chưa báo trước trong nhóm.
+   - **Frontend**: Mỗi tính năng tự tạo file `.jsx` và `.css` riêng trong `client/src/features/<tên-module>/` (không viết component mới vào `p3/main.jsx` hay dồn CSS mới vào `p3/style.css`). Ở `p3/main.jsx` chỉ import trang đó và thêm đúng 1 dòng `<Route>`.
+   - **Backend**: Khi gắn API mới vào `server/src/app.js`, không sửa các dòng `app.use(...)` đang có, chỉ thêm dòng `app.use(...)` của module mình ngay trước `notFound` theo đúng đường dẫn đã phân chia:
      - **Huy**: `/api/auth`, `/api/recipes/:id/reviews`, `/api/admin/reviews`, `/api/admin/stats/top-recipes`
      - **Duy Anh**: `/api/me/recipes`, `/api/recipes` (`POST`/`PUT`/`DELETE`/`submit`), `/api/uploads`, `/api/admin/recipes`, `/api/admin/categories`
      - **Phú**: `/api/me/favorites`, `/api/me/weekly-menu`
@@ -26,8 +26,8 @@ Tài liệu ngắn gọn này giúp cả nhóm (**Huy**, **Duy Anh**, **Phú**) 
 
 ## 2. Quy chuẩn kỹ thuật bắt buộc (API & Web)
 
-### Backend (`apps/api`)
-- **Import Model**: Tất cả các model trong `apps/api/src/models/` đều dùng **named export**, không dùng default import:
+### Backend (`server`)
+- **Import Model**: Tất cả các model trong `server/src/models/` đều dùng **named export**, không dùng default import:
   ```js
   import { Recipe, publicRecipeFilter } from '../../models/Recipe.js';
   import { Category } from '../../models/Category.js';
@@ -36,15 +36,15 @@ Tài liệu ngắn gọn này giúp cả nhóm (**Huy**, **Duy Anh**, **Phú**) 
   - Dữ liệu công khai nằm trong `published.*` (`published.title`, `published.titleSearch`, `published.totalMinutes`, `published.ingredients.nameNormalized`...).
   - Bản đang soạn/chờ duyệt nằm trong `draft.*`.
   - Mọi truy vấn hiển thị công khai bắt buộc dùng `publicRecipeFilter()` (`published: { $ne: null }, visibility: 'visible', deletedAt: null`).
-- **Tổ chức thư mục**: Đặt router và xử lý nghiệp vụ trong `apps/api/src/features/<tên-module>/` (không tạo thư mục `src/routes/` bên ngoài).
+- **Tổ chức thư mục**: Đặt router và xử lý nghiệp vụ trong `server/src/features/<tên-module>/` (không tạo thư mục `src/routes/` bên ngoài).
 - **Hợp đồng API**:
   - Danh sách phân trang: `{ items, page, limit, total }`.
   - Chi tiết công thức công khai: trả object làm phẳng `{ id, title, summary, image, ... }`, không bọc trong `{ data }`.
   - Phản hồi lỗi: `{ code, message }` (tên mã lỗi in hoa như `INVALID_INPUT`, `NOT_FOUND`, `CONFLICT`, `FORBIDDEN`).
   - Thao tác ghi (`POST`, `PUT`, `PATCH`, `DELETE`) sau đăng nhập bắt buộc qua middleware `protectWrites` (đã gắn sẵn ở `/api`).
 
-### Frontend (`apps/web`)
-- Đặt component và CSS theo đúng module trong `apps/web/src/features/<tên-module>/`.
+### Frontend (`client`)
+- Đặt component và CSS theo đúng module trong `client/src/features/<tên-module>/`.
 - Tìm kiếm cần debounce (~350ms) và dùng `AbortController` hủy request cũ.
 - Mọi thao tác ghi API cần đọc cookie `csrf` và gửi kèm header `X-CSRF-Token`.
 

@@ -2,8 +2,8 @@ node_modules/
 .npm-cache/
 dist/
 .env
-apps/api/uploads/*
-!apps/api/uploads/.gitkeep
+server/uploads/*
+!server/uploads/.gitkeep
 coverage/
 *.log
 .DS_Store
