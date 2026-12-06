@@ -50,6 +50,12 @@
   --color-info: var(--teal);
   --color-border: var(--line);
   --color-input-border: var(--input-border);
+  --banner-tomato: var(--tomato);
+  --banner-tomato-dark: var(--tomato-dark);
+  --banner-leaf: var(--leaf);
+  --banner-leaf-dark: var(--leaf-dark);
+  --on-banner: #ffffff;
+  --badge-ink: #2b1a12;
 
   /* Alias tương thích chung */
   --brand: var(--tomato);
@@ -114,6 +120,11 @@
   --pastel-tomato: var(--tomato-soft);
   --pastel-mango: var(--mango-soft);
   --pastel-berry: var(--berry-soft);
+  --banner-tomato: #8c2614;
+  --banner-tomato-dark: #63180b;
+  --banner-leaf: #185738;
+  --banner-leaf-dark: #113d27;
+  --on-banner: #fff8ee;
 }
 
 .theme-toggle {
@@ -231,7 +242,7 @@ textarea:focus-visible {
 .on-tomato button:focus-visible,
 .on-tomato input:focus-visible,
 .btn-danger:focus-visible {
-  outline: 3px solid var(--surface);
+  outline: 3px solid var(--on-banner);
   outline-offset: 2px;
 }
 
