@@ -23,8 +23,8 @@
   gap: 16px;
   padding: 24px;
   border-radius: var(--radius-card);
-  background: var(--tomato);
-  color: var(--surface);
+  background: var(--banner-tomato);
+  color: var(--on-banner);
   box-shadow: var(--shadow-card);
 }
 
@@ -38,9 +38,9 @@
   width: 58px;
   height: 58px;
   border-radius: 50%;
-  background: var(--tomato-dark);
-  border: 2px solid var(--surface);
-  color: var(--surface);
+  background: var(--banner-tomato-dark);
+  border: 2px solid var(--on-banner);
+  color: var(--on-banner);
   font-family: var(--heading-font);
   font-size: 24px;
   font-weight: 800;
@@ -52,7 +52,7 @@
 .mr-profile-name {
   margin: 0;
   font-size: clamp(24px, 3vw, 30px);
-  color: var(--surface);
+  color: var(--on-banner);
 }
 
 .mr-profile-meta {
@@ -62,16 +62,16 @@
   gap: 6px 10px;
   margin-top: 6px;
   font-size: 14px;
-  color: var(--surface);
+  color: var(--on-banner);
 }
 
 .mr-role-pill {
   display: inline-block;
   padding: 3px 10px;
   border-radius: var(--radius-pill);
-  background: var(--tomato-dark);
-  border: 1px solid var(--surface);
-  color: var(--surface);
+  background: var(--banner-tomato-dark);
+  border: 1px solid var(--on-banner);
+  color: var(--on-banner);
   font-size: 14px;
   font-weight: 600;
 }
@@ -381,7 +381,7 @@
 .mr-btn.primary {
   border-color: var(--mango);
   background: var(--mango);
-  color: var(--ink);
+  color: var(--color-primary-text);
 }
 
 .mr-btn.primary:hover:not(:disabled) {

@@ -307,7 +307,7 @@
   border: 0;
   border-radius: var(--radius-btn);
   background: var(--mango);
-  color: var(--ink);
+  color: var(--color-primary-text);
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
@@ -316,7 +316,7 @@
 .discovery a.plan-action-btn:hover,
 .discovery button.plan-action-btn:hover {
   background: var(--mango-hover);
-  color: var(--ink);
+  color: var(--color-primary-text);
 }
 
 .card-view-link {

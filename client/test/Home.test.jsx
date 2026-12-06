@@ -141,3 +141,18 @@ describe("Trang chủ Hôm nay ăn gì", () => {
     expect((await screen.findAllByText(/Khớp 1 nguyên liệu/i)).length).toBe(RECIPES.length);
   });
 });
+
+it("ghi nhớ chế độ tối sau khi mở lại trang và cho phép chuyển về sáng", async () => {
+  mockGuestApi();
+  const user = userEvent.setup();
+  const page = render(<App />);
+  const toggle = () => screen.getByRole("button", { name: "Chế độ tối" });
+  expect(toggle()).toHaveAttribute("aria-pressed", "false");
+  await user.click(toggle());
+  expect(document.documentElement.dataset.theme).toBe("dark");
+  page.unmount();
+  render(<App />);
+  expect(toggle()).toHaveAttribute("aria-pressed", "true");
+  await user.click(toggle());
+  expect(document.documentElement.dataset.theme).toBe("light");
+});

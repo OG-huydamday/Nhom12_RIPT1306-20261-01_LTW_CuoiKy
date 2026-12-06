@@ -203,20 +203,20 @@ nav a.active {
 
 /* Hero đầu trang dùng chuyển sắc --tomato -> --tomato-dark + chấm nhẹ, không spotlight sau đồ ăn */
 .hero {
-  background-color: var(--tomato);
+  background-color: var(--banner-tomato);
   background-image:
-    radial-gradient(color-mix(in srgb, var(--cream) 10%, transparent) 1px, transparent 1px),
+    radial-gradient(color-mix(in srgb, var(--on-banner) 12%, transparent) 1px, transparent 1px),
     linear-gradient(
       135deg,
-      var(--tomato) 0%,
-      color-mix(in srgb, var(--tomato) 58%, var(--tomato-dark)) 55%,
-      var(--tomato-dark) 100%
+      var(--banner-tomato) 0%,
+      color-mix(in srgb, var(--banner-tomato) 58%, var(--banner-tomato-dark)) 55%,
+      var(--banner-tomato-dark) 100%
     );
   background-size:
     24px 24px,
     100% 100%;
   border-bottom: 3px solid var(--mango);
-  color: var(--surface);
+  color: var(--on-banner);
   padding-inline: max(24px, calc((100% - 1040px) / 2));
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
@@ -240,7 +240,7 @@ nav a.active {
 }
 
 .hero h1 {
-  color: var(--surface);
+  color: var(--on-banner);
   margin: 14px 0 12px;
 }
 
@@ -252,7 +252,7 @@ nav a.active {
 .hero-copy p {
   max-width: 490px;
   font-size: 16px;
-  color: var(--surface);
+  color: var(--on-banner);
   margin: 0 0 20px;
 }
 
@@ -297,7 +297,7 @@ nav a.active {
   gap: 8px;
   margin-top: 14px;
   font-size: 14px;
-  color: var(--surface);
+  color: var(--on-banner);
 }
 
 .hero-quick-tags a {
@@ -307,8 +307,8 @@ nav a.active {
   padding: 4px 10px;
   border-radius: 4px;
   border: 1px solid rgba(255, 255, 255, 0.35);
-  background: var(--tomato-dark);
-  color: var(--surface);
+  background: var(--banner-tomato-dark);
+  color: var(--on-banner);
   font-size: 14px;
   font-weight: 600;
   transition:
@@ -319,7 +319,7 @@ nav a.active {
 .hero-quick-tags a:hover {
   background: var(--mango);
   border-color: var(--mango);
-  color: var(--ink);
+  color: var(--color-primary-text);
 }
 
 .hero-visual {
@@ -401,7 +401,7 @@ nav a.active {
   aspect-ratio: 1;
   right: 4%;
   top: 2%;
-  border: 4px solid var(--surface);
+  border: 4px solid var(--on-banner);
 }
 
 .hero-plate-bottom {
@@ -409,7 +409,7 @@ nav a.active {
   aspect-ratio: 1;
   right: 9%;
   bottom: 3%;
-  border: 4px solid var(--surface);
+  border: 4px solid var(--on-banner);
 }
 
 .hero-plate-tag {
@@ -422,8 +422,8 @@ nav a.active {
   gap: 6px;
   padding: 4px 10px;
   border-radius: 4px;
-  background: var(--ink);
-  color: var(--surface);
+  background: var(--badge-ink);
+  color: var(--on-banner);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.2;
@@ -474,13 +474,13 @@ nav a.active {
   width: auto;
   max-width: 100%;
   padding: 0 6px;
-  color: var(--surface);
+  color: var(--on-banner);
 }
 
 .hero-collage-caption {
   font-size: 14px;
   font-weight: 600;
-  color: var(--surface);
+  color: var(--on-banner);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -657,7 +657,7 @@ em {
 }
 .cat-tile[data-tone="mango"] .cat-tile-badge {
   background: var(--mango);
-  color: var(--ink);
+  color: var(--color-primary-text);
 }
 .cat-tile[data-tone="berry"] .cat-tile-badge {
   background: var(--berry);
@@ -744,8 +744,8 @@ em {
 }
 
 .fridge-banner {
-  background: var(--leaf);
-  color: var(--surface);
+  background: var(--banner-leaf);
+  color: var(--on-banner);
   border-radius: var(--radius-card);
   padding: 24px;
   box-shadow: var(--shadow-card);
@@ -763,13 +763,13 @@ em {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: var(--surface);
+  color: var(--on-banner);
 }
 
 .fridge-banner-head p {
   margin-top: 4px;
   font-size: 15px;
-  color: var(--surface);
+  color: var(--on-banner);
 }
 
 .fridge-banner-actions {
@@ -781,17 +781,17 @@ em {
 
 .fridge-clear-btn {
   min-height: 44px;
-  border: 1.5px solid var(--surface);
+  border: 1.5px solid var(--on-banner);
   border-radius: var(--radius-btn);
   padding: 8px 16px;
   background: transparent;
-  color: var(--surface);
+  color: var(--on-banner);
   font-size: 15px;
   font-weight: 600;
 }
 
 .fridge-clear-btn:hover {
-  background: var(--leaf-dark);
+  background: var(--banner-leaf-dark);
 }
 
 .fridge-chips {
@@ -806,8 +806,8 @@ em {
   border: 1.5px solid rgba(255, 255, 255, 0.45);
   border-radius: 6px;
   padding: 8px 14px;
-  background: var(--leaf-dark);
-  color: var(--surface);
+  background: var(--banner-leaf-dark);
+  color: var(--on-banner);
   font-size: 15px;
   font-weight: 600;
   transition:
@@ -824,7 +824,7 @@ em {
 .fridge-chip.is-selected {
   background: var(--mango);
   border-color: var(--mango);
-  color: var(--ink);
+  color: var(--color-primary-text);
   font-weight: 700;
 }
 
@@ -992,7 +992,7 @@ em {
   padding: 4px 10px;
   border-radius: var(--radius-pill);
   background: var(--mango);
-  color: var(--ink);
+  color: var(--color-primary-text);
   font-size: 14px;
   font-weight: 700;
 }
@@ -1378,8 +1378,8 @@ em {
 }
 
 .cta {
-  background: var(--tomato);
-  color: var(--surface);
+  background: var(--banner-tomato);
+  color: var(--on-banner);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   justify-content: space-between;
@@ -1389,7 +1389,7 @@ em {
 
 .cta h2,
 .cta p {
-  color: var(--surface);
+  color: var(--on-banner);
 }
 
 .faq {
