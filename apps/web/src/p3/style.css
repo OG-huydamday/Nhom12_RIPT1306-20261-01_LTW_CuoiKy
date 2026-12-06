@@ -612,3 +612,43 @@ section[id] {
   .recipe-card .recipe-body { padding: clamp(1.5rem, 4vw, 4rem); }
   .recipe-card h3 { font-size: clamp(1.75rem, 3vw, 2.75rem); }
 }
+
+.theme-toggle {
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 1;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f0f3e9;
+  --paper: #16201b;
+  --muted: #c1cebf;
+  --accent: #ffad87;
+  --line: #536459;
+}
+[data-theme="dark"] .hero {
+  background: radial-gradient(ellipse at bottom left, #334636, transparent 65%);
+}
+[data-theme="dark"] :is(.cover figcaption, .panel, .login form, .recipe-card, .search-panel, .discover-card) {
+  background: #243229;
+  border-color: var(--line);
+}
+[data-theme="dark"] .discovery { color: var(--ink); }
+[data-theme="dark"] .cover small { color: var(--accent); }
+[data-theme="dark"] :is(.smallbtn, .btn, .tabs [aria-pressed="true"]) { color: #203329; }
+[data-theme="dark"] :is(.login input, .discovery input, .discovery select, .discovery button, .home-search input) {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] .discovery button:hover,
+[data-theme="dark"] .discovery .save-recipe[aria-pressed="true"] { background: #405747; }
+[data-theme="dark"] .error { color: #ffb3a7; }
+@media (max-width: 760px) {
+  .bar { flex-wrap: wrap; gap: 8px; }
+}

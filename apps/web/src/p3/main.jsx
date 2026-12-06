@@ -45,6 +45,36 @@ function Icon({ name, size = 20 }) {
     </svg>
   );
 }
+function ThemeToggle() {
+  const [dark, setDark] = useState(() => {
+    try {
+      return window.localStorage.getItem("bep-nha-theme") === "dark";
+    } catch {
+      return false;
+    }
+  });
+  React.useLayoutEffect(() => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  }, [dark]);
+
+  function toggle() {
+    const next = !dark;
+    setDark(next);
+    try {
+      window.localStorage.setItem("bep-nha-theme", next ? "dark" : "light");
+    } catch {
+      // Switching still works when the browser blocks storage.
+    }
+  }
+
+  return (
+    <button type="button" className="theme-toggle" aria-label="Chế độ tối"
+      aria-pressed={dark} title={dark ? "Chuyển sang sáng" : "Chuyển sang tối"} onClick={toggle}>
+      <span aria-hidden="true">{dark ? "☀" : "☾"}</span>
+    </button>
+  );
+}
+
 function Brand() {
   return (
     <Link className="brand" to="/">
@@ -104,6 +134,7 @@ function Shell() {
               </Link>
             ))}
           </nav>
+          <ThemeToggle />
           {session ? (
             <div className="account-actions">
               <span className="member">{session.user.name || "Thành viên"}</span>
