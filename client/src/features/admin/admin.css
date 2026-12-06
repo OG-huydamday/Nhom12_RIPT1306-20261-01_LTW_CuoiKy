@@ -312,7 +312,7 @@
   border-radius: var(--radius-btn);
   border: 0;
   background: var(--mango);
-  color: var(--ink);
+  color: var(--color-primary-text);
   font-size: 15px;
   font-weight: 700;
 }

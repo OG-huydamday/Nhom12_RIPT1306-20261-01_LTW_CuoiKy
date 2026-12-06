@@ -319,7 +319,7 @@ nav a.active {
 .hero-quick-tags a:hover {
   background: var(--mango);
   border-color: var(--mango);
-  color: var(--ink);
+  color: var(--color-primary-text);
 }
 
 .hero-visual {
@@ -657,7 +657,7 @@ em {
 }
 .cat-tile[data-tone="mango"] .cat-tile-badge {
   background: var(--mango);
-  color: var(--ink);
+  color: var(--color-primary-text);
 }
 .cat-tile[data-tone="berry"] .cat-tile-badge {
   background: var(--berry);
@@ -824,7 +824,7 @@ em {
 .fridge-chip.is-selected {
   background: var(--mango);
   border-color: var(--mango);
-  color: var(--ink);
+  color: var(--color-primary-text);
   font-weight: 700;
 }
 
@@ -992,7 +992,7 @@ em {
   padding: 4px 10px;
   border-radius: var(--radius-pill);
   background: var(--mango);
-  color: var(--ink);
+  color: var(--color-primary-text);
   font-size: 14px;
   font-weight: 700;
 }

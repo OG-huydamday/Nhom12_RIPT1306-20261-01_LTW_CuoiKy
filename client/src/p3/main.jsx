@@ -55,6 +55,42 @@ import { ErrorBanner } from "../shared/UiState";
 import fixture from "../../../docs/fixtures/kickoff.json";
 import "./style.css";
 
+function ThemeToggle() {
+  const [dark, setDark] = useState(() => {
+    try {
+      return window.localStorage.getItem("bep-nha-theme") === "dark";
+    } catch {
+      return false;
+    }
+  });
+  React.useLayoutEffect(() => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  }, [dark]);
+
+  function toggle() {
+    const next = !dark;
+    setDark(next);
+    try {
+      window.localStorage.setItem("bep-nha-theme", next ? "dark" : "light");
+    } catch {
+      // The current page still supports switching when storage is unavailable.
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      aria-label="Chế độ tối"
+      aria-pressed={dark}
+      title={dark ? "Chuyển sang chế độ sáng" : "Chuyển sang chế độ tối"}
+      onClick={toggle}
+    >
+      {dark ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
+    </button>
+  );
+}
+
 function Brand() {
   return (
     <Link className="brand" to="/">
@@ -160,6 +196,7 @@ function Shell() {
               <NotebookPen size={20} strokeWidth={2} aria-hidden="true" /> Công thức của tôi
             </NavLink>
           </nav>
+          <ThemeToggle />
           {session ? (
             <div className="account-actions">
               <span className="member">{session.user.name || "Thành viên"}</span>

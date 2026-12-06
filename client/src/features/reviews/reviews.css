@@ -80,7 +80,7 @@
 .reviews-section button.star-btn[aria-pressed="true"] {
   background: var(--mango);
   border-color: var(--mango);
-  color: var(--ink);
+  color: var(--color-primary-text);
   font-weight: 700;
 }
 

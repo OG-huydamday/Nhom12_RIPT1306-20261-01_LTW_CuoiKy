@@ -381,7 +381,7 @@
 .mr-btn.primary {
   border-color: var(--mango);
   background: var(--mango);
-  color: var(--ink);
+  color: var(--color-primary-text);
 }
 
 .mr-btn.primary:hover:not(:disabled) {
